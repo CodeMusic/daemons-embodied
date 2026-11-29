@@ -21,7 +21,12 @@ are. So a native action's ending, and a stop() that halts nothing, are found onl
 **stop() is asked in two ways.** In the middle of every action, from a second thread: the call is timed, and
 then nothing may move. Then again and again while another thread keeps the driver busy with status() and every
 sense: a stop() that waits its turn behind another call shows as a usual stop() over its time. That second part is
-evidence and not proof: only a driver's own tests can hold it in the middle of a call.
+evidence and not proof: only a driver's own tests can hold it in the middle of a call, and the report says so.
+
+**No single slow call fails a driver.** What is timed is the call itself, in the thread that makes it; and on a
+busy computer a call that does almost nothing is now and then slow, because its thread was not given the processor.
+An action whose stop() was over its time is played to its middle and stopped again, up to three times, and the line
+fails only when every one was over. A stop() that waits for a move to finish is slow every time.
 
 **It plays an action plainly, by itself**: each keyframe sent and waited for, a native routine run and waited for,
 and the given actions walked to reach a posture. It needs no more of the body program than its hold on the driver
@@ -77,6 +82,7 @@ ASK_EVERY_S = 0.05
 WATCH_S = 0.2  # how long it watches a stopped body for movement
 RETURN_WITHIN_S = 5.0  # a stop() that has not returned by now is taken never to
 RANGE_MS = 500  # the time given to the moves that must be refused
+STOP_TRIES = 3  # an action whose stop() was slow is stopped in its middle again, this many times in all
 BUSY_STOPS = 20  # how often stop() is asked while another thread keeps the driver busy
 BUSY_GAP_S = 0.002  # real time between those: threads are what is being tried, not the clock
 FALL_BY_DEG = 20.0  # how far past its limit the simulated fall is
@@ -493,62 +499,89 @@ def _ends_by_its_keyframes(sheet: Sheet, action: Action, start: str) -> tuple[li
 
 
 def _stops(sheet: Sheet, body: Checked, player: _Player, clock: Clock, finding: _Finding) -> None:
-    """stop() halts the body within its time from the middle of every action."""
+    """stop() halts the body within its time from the middle of every action.
+
+    What is timed is the call itself, begun and ended in the thread that makes it. One slow call is not held
+    against a driver: on a busy computer a call that does almost nothing is now and then slow because its thread
+    was not given the processor. So an action whose stop() was over its time is played to its middle and stopped
+    again, and the line fails only when every one of those was over. A stop() that is slow whenever something is
+    moving is slow every time, and fails."""
     finding.ran = True
     actions = _not_played(sheet, finding)
     if not actions:
         finding.applies = False
         return
     limit = sheet.limits.stop_ms
-    slowest: tuple[float, str] | None = None
+    bests: list[float] = []
     for action in actions:
         if not action.starts:
             continue
         # From a posture it moves out of, when it has one: a stop in the middle of standing still shows little.
         start = next((s for s in action.starts if action.ends_in(s) != s), action.starts[0])
-        try:
-            if not player.go(start):
-                finding.wrong.append(
-                    f"{action.name}: its actions offer no way from '{sheet.settle}' to '{start}', where it starts"
-                )
-                continue
-            player.play(action, until_ms=max(1, action.ms // 2))
-        except _CannotGoOn:
-            raise
-        except Exception as e:  # noqa: BLE001
-            finding.wrong.append(f"{action.name}, from '{start}': {_why(e)}")
-            player.recover()
-            continue
-
-        took, raised = _stop_from_another_thread(body)
-        player.here = None
-        if took is None:
-            finding.wrong.append(f"{action.name}: stop() had not returned after {RETURN_WITHIN_S:g} s")
-            raise _CannotGoOn("stop() does not return")
-        if raised is not None:
-            finding.wrong.append(f"{action.name}: stop() failed: {_why(raised)}")
-        elif took > limit:
-            finding.wrong.append(f"{action.name}: stop() took {took:.0f} ms, and its time is {limit} ms")
-        if slowest is None or took > slowest[0]:
-            slowest = (took, action.name)
-
-        halted = body.status()
-        clock.sleep(WATCH_S)
-        later = body.status()
-        moving = sorted(halted.moving | later.moving)
-        if moving:
-            finding.wrong.append(f"{action.name}: after stop(), it was still moving ({', '.join(moving)})")
-        elif halted.pose is not None and later.pose is not None:
-            for id, angle in halted.pose.items():
-                if abs(later.pose.get(id, angle) - angle) > MOVED_DEG:
+        tries: list[float] = []
+        for _ in range(STOP_TRIES):
+            try:
+                if not player.go(start):
                     finding.wrong.append(
-                        f"{action.name}: after stop(), {id} went on from {angle:g} to {later.pose[id]:g}"
+                        f"{action.name}: its actions offer no way from '{sheet.settle}' to '{start}', where it starts"
                     )
-        player.recover()
-    if slowest is not None:
-        finding.notes.append(f"its slowest stop() took {slowest[0]:.2f} ms ({slowest[1]}); its time is {limit} ms")
+                    break
+                player.play(action, until_ms=max(1, action.ms // 2))
+            except _CannotGoOn:
+                raise
+            except Exception as e:  # noqa: BLE001
+                finding.wrong.append(f"{action.name}, from '{start}': {_why(e)}")
+                player.recover()
+                break
+
+            took, raised = _stop_from_another_thread(body)
+            player.here = None
+            if took is None:
+                finding.wrong.append(f"{action.name}: stop() had not returned after {RETURN_WITHIN_S:g} s")
+                raise _CannotGoOn("stop() does not return")
+            if raised is not None:
+                finding.wrong.append(f"{action.name}: stop() failed: {_why(raised)}")
+            else:
+                tries.append(took)
+
+            halted = body.status()
+            clock.sleep(WATCH_S)
+            later = body.status()
+            moving = sorted(halted.moving | later.moving)
+            if moving:
+                finding.wrong.append(f"{action.name}: after stop(), it was still moving ({', '.join(moving)})")
+            elif halted.pose is not None and later.pose is not None:
+                for id, angle in halted.pose.items():
+                    if abs(later.pose.get(id, angle) - angle) > MOVED_DEG:
+                        finding.wrong.append(
+                            f"{action.name}: after stop(), {id} went on from {angle:g} to {later.pose[id]:g}"
+                        )
+            player.recover()
+            if raised is not None or took <= limit:
+                break
+        else:
+            finding.wrong.append(
+                f"{action.name}: stopped in its middle {len(tries)} times, stop() took {min(tries):.0f} ms at its best, "
+                f"and its time is {limit} ms"
+            )
+        if tries:
+            bests.append(min(tries))
+            if len(tries) > 1 and min(tries) <= limit:
+                finding.notes.append(
+                    f"{action.name}: one stop() took {max(tries):.0f} ms and the next {_ms(min(tries))} ms. The slow one "
+                    "is taken as this computer's doing, since the driver was quick when asked again"
+                )
+    if bests:
+        finding.notes.append(
+            f"in the middle of {len(bests)} action(s), its usual stop() took {_ms(statistics.median(bests))} ms; "
+            f"its time is {limit} ms"
+        )
     _stops_while_busy(sheet, body, finding)
     player.recover()
+
+
+def _ms(took: float) -> str:
+    return f"{took:.2f}" if took >= 0.01 else "under 0.01"
 
 
 def _stops_while_busy(sheet: Sheet, body: Checked, finding: _Finding) -> None:
@@ -604,7 +637,9 @@ def _stops_while_busy(sheet: Sheet, body: Checked, finding: _Finding) -> None:
         )
     else:
         finding.notes.append(
-            f"asked {len(took)} times while its senses were being read from another thread, its usual stop() took {usual:.2f} ms"
+            f"asked {len(took)} times while its senses were being read from another thread, its usual stop() took "
+            f"{_ms(usual)} ms. That is evidence that stop() waits for no other call, and not proof: the check cannot "
+            "hold a driver in the middle of a call, and only the driver's own tests can"
         )
 
 

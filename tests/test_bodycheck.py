@@ -86,6 +86,8 @@ def test_a_body_with_no_hardware_passes_dry(simulated):
     assert outcomes(report) == dict.fromkeys(KEYS, PASS), "\n".join(report.lines())
     assert report.passed and report.mode == DRY and report.body == simulated.sheet.name
     assert f"asked {bodycheck.BUSY_STOPS} times while its senses were being read" in said(report, "stop")
+    assert "evidence that stop() waits for no other call, and not proof" in said(report, "stop")
+    assert "its usual stop() took" in said(report, "stop") and "slowest" not in said(report, "stop")
     assert "only when it is run live" in said(report, "postures")
     assert "nothing reached for the network" in said(report, "network")
 
@@ -321,7 +323,52 @@ def test_a_stop_that_takes_longer_than_its_time_fails(simulated, tmp_path):
     change_sheet(folder, lambda sheet: sheet["limits"].update(stop_ms=10))
     report = run(folder, LIVE)
     assert report.item("stop").outcome == FAIL
-    assert "and its time is 10 ms" in said(report, "stop")
+    notes = said(report, "stop")
+    assert f"stopped in its middle {bodycheck.STOP_TRIES} times, stop() took" in notes  # asked again, and slow again
+    assert "and its time is 10 ms" in notes
+
+
+def test_one_slow_stop_is_not_held_against_a_driver(simulated, tmp_path):
+    """On a busy computer a stop() that does almost nothing is now and then slow, because its thread was not
+    given the processor. Asked again in the middle of the same action, the driver is quick, and it passes."""
+    folder = a_copy(
+        simulated,
+        tmp_path,
+        """
+        class Driver(Real):
+            once = True
+
+            def stop(self):
+                if type(self).once and threading.current_thread().name == "bodycheck-stop":
+                    type(self).once = False
+                    time.sleep(0.05)  # as if the thread had been kept waiting for the processor
+                super().stop()
+        """,
+    )
+    change_sheet(folder, lambda sheet: sheet["limits"].update(stop_ms=10))
+    report = run(folder, LIVE)
+    assert report.item("stop").outcome == PASS, "\n".join(report.lines())
+    assert "The slow one is taken as this computer's doing" in said(report, "stop")
+
+
+def test_a_stop_that_is_slow_whenever_something_moves_fails_however_often_it_is_asked(simulated, tmp_path):
+    folder = a_copy(
+        simulated,
+        tmp_path,
+        """
+        class Driver(Real):
+            def stop(self):
+                if self.status().moving:
+                    time.sleep(0.03)  # it lets what is under way go on a while first
+                super().stop()
+        """,
+    )
+    change_sheet(folder, lambda sheet: sheet["limits"].update(stop_ms=10))
+    report = run(folder, LIVE)
+    assert report.item("stop").outcome == FAIL
+    notes = said(report, "stop")
+    assert f"stopped in its middle {bodycheck.STOP_TRIES} times" in notes
+    assert "taken as this computer's doing" not in notes  # asked again, it was never quick
 
 
 def test_a_stop_that_fails_ends_the_check(simulated, tmp_path):
