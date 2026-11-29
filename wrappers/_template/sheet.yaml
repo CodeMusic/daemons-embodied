@@ -1,0 +1,85 @@
+# The sheet: what this body is. The body program reads it before it touches the hardware.
+#
+# You have copied wrappers/_template to wrappers/<your-body>. Change every line to what your body really has, and
+# take out what it has not. Then:
+#
+#     python3 -m tools.bodycheck wrappers/<your-body>
+#
+# lists everything wrong with the sheet, not only the first thing. docs/adding-a-body.md is the whole of it.
+#
+# ANGLES ARE DEGREES, LENGTHS ARE METRES, SPEEDS ARE DEGREES A SECOND, on every body.
+# Nothing personal goes in this folder, and no key, password or network name: a body keeps those in its own
+# configuration, outside the repository. Every word a person reads is DRAFT until it is approved.
+
+body: yourbody          # this kind of body, as a short plain name: small letters, digits, underscores
+name: Your body         # what the app calls this kind of body, in words
+shape: arm              # one plain word for its shape: quadruped, biped, arm, rover ...
+maker: nobody           # who makes it; leave the line out if nobody does
+
+# Its joints. Leave `joints` out altogether for a body you can only command by its maker's routines.
+#
+#   id         a short plain name: postures, keyframes and the frame call the joint by it
+#   channel    the part it belongs to. A channel does one thing at a time, and an action says which it uses
+#   min, max   the range it may be sent to, MEASURED ON THIS BODY. A target outside it is refused twice
+#   rest       where it is when the body rests
+#   top_speed  degrees a second, from the servo's own sheet or measured
+#   feels      can it report where it is? none, position or current
+joints:
+  - {id: shoulder, channel: arm, min: -90, max: 90,  rest: 0,  top_speed: 300, feels: none}
+  - {id: elbow,    channel: arm, min: 0,   max: 120, rest: 10, top_speed: 300, feels: none}
+
+# Its senses, each under a name of your choosing and declared by its KIND. Each kind has fixed units, and the
+# driver's sense(name) answers with a table of exactly these fields:
+#
+#   kind            the sheet says               sense(name) reads
+#   balance         rate_hz                      roll_deg, pitch_deg, turn_dps
+#   range           min_m, max_m                 m (None when nothing is in range)
+#   touch           pads, strokes                pad (None when untouched), stroke (forward, back or None)
+#   sound_bearing   step_deg                     deg, round from its nose (None when it is quiet)
+#   sight           (nothing)                    frame (a picture's bytes), format
+#   cell            full_v, low_v, empty_v       v, percent
+#   heat            warm_c                       c
+#   joint_feel      (nothing)                    position_deg and/or current_a, each a table by joint
+senses:
+  balance: {kind: balance, rate_hz: 20}
+  range:   {kind: range, min_m: 0.02, max_m: 4.0}
+  touch:   {kind: touch, pads: [front, rear], strokes: true}
+  ears:    {kind: sound_bearing, step_deg: 20}
+  eye:     {kind: sight}
+  cell:    {kind: cell, full_v: 8.4, low_v: 6.8, empty_v: 6.4}
+  # warmth: {kind: heat, warm_c: 70}
+  # feel:   {kind: joint_feel}
+
+voice:  {speaker: true, microphone: true}   # leave out, or false, for what it has not
+lights: {kind: strip, count: 11}            # leave out for a body with none
+
+# Its postures: the ways it rests. Give each its joints' angles, so that the body check can tell whether an
+# action ends where it says. A body you can only command gives their names alone: postures: [lie, sit, stand]
+postures:
+  down: {shoulder: 0,  elbow: 10}
+  up:   {shoulder: 60, elbow: 90}
+settle: down            # where STOP leaves it: the posture that loads its servos least
+
+limits:
+  tilt_deg: 40          # past this tilt it has fallen, and every channel halts. Needed with a sense of balance
+  hold_s: 5             # no pose is held against a load for longer than this. Needed with joints
+  rest_ratio: 2.0       # it rests this many times as long as it moved. Needed with joints
+  # stop_ms: 150        # the time stop() must return within: 150 unless this body's maker says otherwise
+
+# Its lengths, for anything that draws it or reasons about its reach. Leave `frame` out if nothing needs them.
+#
+#   id, parent   the link's own name, and what it hangs from: `body`, or a link above it in this list
+#   length_m     its length
+#   at_m         where it joins the body: forward, left, up. Only for a link that hangs from the body
+#   joint        the joint that turns it, if one does
+#   axis         pitch (unless you say), yaw or roll
+#   zero_deg     its angle from its parent when the joint reads 0
+#   turns        1, or -1 for a joint mounted the other way round
+#   foot         true when its far end rests on the ground
+frame:
+  body: {length_m: 0.20, width_m: 0.10}
+  links:
+    - {id: upper, parent: body,  at_m: [0.10, 0.0, 0.0], length_m: 0.10, joint: shoulder}
+    - {id: lower, parent: upper,                         length_m: 0.08, joint: elbow, foot: true}
+
+actions: actions/       # the folder of the actions it comes with: one file each

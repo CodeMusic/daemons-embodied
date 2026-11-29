@@ -18,13 +18,17 @@
 | `embodied/hippocampus/` | events, kept and sent | to come |
 | `turn/` | the daemon's turn, a client of the body program: `ears/`, `thinker/`, `voice/`, `words/`, `performance/` | to come |
 | `practice/` | the trial harness; shown, tried, found; the night | to come |
-| `wrappers/_template/` | copy this to add a body | to come (B-5) |
+| `wrappers/_template/` | copy this to add a body: a sheet with every key explained where it stands, two actions, and a driver whose calls wait to be written (its own range check is written already) | B-5 (2026-11-29) |
 | `wrappers/sim/` | a body with no hardware: its sheet, its ten actions, a driver that answers every call, the stick figure and the page it draws itself on (`python3 -m wrappers.sim`) | B-3 (2026-11-25) |
 | `wrappers/pidog/` | the first body | to come (B-13) |
 | `tools/` | `bodycheck.py`, the body check, the one test a wrapper must pass, run dry and then live (`python3 -m tools.bodycheck wrappers/<body>`). Install and the service files are to come | B-4 (2026-11-29) |
+| `docs/` | pages on the code: `adding-a-body.md`, the five steps. The design itself is a book, kept in DAEMONS | B-5 (2026-11-29) |
 | `tests/` | the checks: `python3 -m pytest` from the repository's root (`requirements-dev.txt`) | B-2 |
 
 THE BRAIN's interface is not kept here: it is pinned by tag from a repository of its own (B-35).
 
-**A rule the tests hold** (`tests/test_rules.py`): no `eval` and no shell anywhere in `embodied/`, `wrappers/` or
-`tools/`; YAML is only ever read as data; nothing calls a driver's `command(raw)`; the word is spelled one way.
+**Rules the tests hold** (`tests/test_rules.py`): no `eval` and no shell anywhere in `embodied/`, `wrappers/` or
+`tools/`; YAML is only ever read as data; nothing calls a driver's `command(raw)`; the word is spelled one way; and
+**no code outside `wrappers/` names a kind of body**, in a name of its own or in a string (comments and docstrings
+may). `tests/test_template.py` adds two for every wrapper: its driver loads on a computer without its maker's
+library, and it does not use the body program's range check for its own.

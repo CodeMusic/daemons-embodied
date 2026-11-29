@@ -1,0 +1,29 @@
+# One action: a named thing the body can do. One file each, and its name is what a daemon writes in braces.
+# This one and LOWER are a pair, so that the body can get from each of its postures to the other by itself.
+
+name: RAISE             # in capitals, with underscores between its words
+says: lift the arm      # its one line: what the daemon is told this does
+origin: given           # given (it came with the body), shown, tried, found or joined
+uses: [arm]             # the channels it needs
+from: down              # the posture it starts in: one, a list of them, or `any`
+to: up                  # the posture it ends in; leave out, or `same`, when it ends where it began
+flows: false            # true: speech goes on over it. false: it HOLDS, and the next words wait for it
+class: gesture          # how the gate treats it: gesture, sound, travel, asks; or sends, spends, deletes, moves
+finish: true            # must it finish once it has begun?
+
+# Its arguments, each a number in a range or one word of a closed list:
+#   takes: [{name: times, min: 1, max: 5, default: 2}, {name: way, one_of: [wide, small], default: wide}]
+takes: []
+
+# What it does, in exactly one of three forms.
+#   keyframes   poses, each with the time to reach it. Every joint must be on a channel this action uses, stay
+#               inside its range, and turn no faster than its top speed
+#   native      one of the maker's own routines, by its key in the driver's closed table:  does: {native: wave}
+#   generator   a named pattern with its numbers:  does: {generator: trot, with: {stride: 3}}
+does:
+  keyframes:
+    - {ms: 400, pose: {shoulder: 60, elbow: 90}}
+
+# What the body has measured of it: how long it takes, how often it ran, how often cleanly. A native routine
+# needs `ms`, because its time is all the body can tell it by.
+knows: {ms: 400, runs: 0, clean: 0}

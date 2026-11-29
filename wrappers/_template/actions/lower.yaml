@@ -1,0 +1,15 @@
+# RAISE's other half: the way back to where the body settles. Every key is explained in raise.yaml.
+name: LOWER
+says: lower the arm
+origin: given
+uses: [arm]
+from: up
+to: down
+flows: false
+class: gesture
+finish: true
+takes: []
+does:
+  keyframes:
+    - {ms: 400, pose: {shoulder: 0, elbow: 10}}
+knows: {ms: 400, runs: 0, clean: 0}
