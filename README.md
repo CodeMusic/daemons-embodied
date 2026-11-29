@@ -4,10 +4,11 @@
 sits or walks to you, because those movements are part of what it said. One body program for many bodies, and one
 small wrapper for each kind of body. The first body is the SunFounder PiDog.
 
-**Its foundations are being built, and no robot has moved yet.** The sheet and the driver's ten calls (B-2) and a
-simulated body that draws itself in a browser page (B-3) are here, with their tests; the body check (B-4) and the
-wrapper to copy (B-5) are next. Run the tests with `python3 -m pytest` (Python 3.11 or later,
-`requirements-dev.txt`), and see the simulated body with `python3 -m wrappers.sim`.
+**Its foundations are being built, and no robot has moved yet.** The sheet and the driver's ten calls (B-2), a
+simulated body that draws itself in a browser page (B-3) and the body check, the one test a wrapper must pass
+(B-4), are here, with their tests; the wrapper to copy (B-5) is next. Run the tests with `python3 -m pytest`
+(Python 3.11 or later, `requirements-dev.txt`), see the simulated body with `python3 -m wrappers.sim`, and put it
+through the body check with `python3 -m tools.bodycheck wrappers/sim --option powered=false`, then `--live`.
 
 ## The design
 

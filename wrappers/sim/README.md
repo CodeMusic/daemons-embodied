@@ -19,6 +19,9 @@ Its leg and body lengths are the PiDog's published ones: an upper leg of 42 mm, 
 the PiDog's servo angles, which are measured on the bench (B-12).
 
     python3 -m wrappers.sim                                              # http://127.0.0.1:8765/
-    python3 -m tools.bodycheck wrappers/sim --live --option page=8765    # watch it take the body check
+    python3 -m tools.bodycheck wrappers/sim --option powered=false       # the body check, dry: its servo power off
+    python3 -m tools.bodycheck wrappers/sim --live --option page=8765    # live: watch it take the check
+
+The check takes about a minute each way: it plays every action from every posture it may start in.
 
 The page's buttons are a hand on the body. None of them is a driver's call: nothing but the body program moves it.
