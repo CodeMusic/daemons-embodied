@@ -91,8 +91,9 @@ it can tell whether the power is off. It asks seven things:
 Each comes back as *pass*, *fail*, *does not apply* or *not run*, with a line for everything it found.
 
 **Then live, with the body on the floor and room around it.** It plays every action from every posture the action
-may start in, and stops each one half way. Ctrl-C halts the body and ends the check. Some things are found only
-live: where a maker's routine really ends, and a `stop()` that halts nothing.
+may start in, and stops each one half way. Then it asks `stop()` again and again while another thread reads the
+senses, which is how a `stop()` that waits its turn behind another call is found. Ctrl-C halts the body and ends
+the check. Some things are found only live: where a maker's routine really ends, and a `stop()` that halts nothing.
 
 It never runs an action whose class is *sends*, *spends*, *deletes* or *moves*, and it cannot run a generator yet.
 

@@ -85,6 +85,7 @@ def test_a_body_with_no_hardware_passes_dry(simulated):
     report = run(simulated.folder, DRY, powered=False)
     assert outcomes(report) == dict.fromkeys(KEYS, PASS), "\n".join(report.lines())
     assert report.passed and report.mode == DRY and report.body == simulated.sheet.name
+    assert f"asked {bodycheck.BUSY_STOPS} times while its senses were being read" in said(report, "stop")
     assert "only when it is run live" in said(report, "postures")
     assert "nothing reached for the network" in said(report, "network")
 
@@ -355,6 +356,59 @@ def test_a_stop_that_never_returns_does_not_hang_the_check(simulated, tmp_path, 
     assert report.item("stop").outcome == FAIL
     assert "stop() had not returned" in said(report, "stop")
     assert report.item("fall").outcome == NOT_RUN
+
+
+def test_a_stop_that_waits_its_turn_behind_another_call_fails(simulated, tmp_path):
+    """In the middle of an action nothing else is under way, so such a stop() is quick there. It is found when
+    stop() is asked while another thread is reading the senses."""
+    folder = a_copy(
+        simulated,
+        tmp_path,
+        """
+        class Driver(Real):
+            turn = threading.Lock()
+
+            def sense(self, name):
+                with self.turn:
+                    time.sleep(0.02)  # a slow reading, as over a busy wire
+                    return super().sense(name)
+
+            def stop(self):
+                with self.turn:  # it waits for whatever is being read
+                    super().stop()
+        """,
+    )
+    change_sheet(folder, lambda sheet: sheet["limits"].update(stop_ms=4))
+    report = run(folder, LIVE)
+    assert report.item("stop").outcome == FAIL
+    notes = said(report, "stop")
+    assert "with its senses being read from another thread, its usual stop() took" in notes
+    assert "after stop()" not in notes  # in the middle of each action it halted the body as it should
+
+
+def test_a_reading_that_fails_when_stop_is_asked_is_found(simulated, tmp_path):
+    folder = a_copy(
+        simulated,
+        tmp_path,
+        """
+        class Driver(Real):
+            asked = 0
+            stopping = threading.Event()
+
+            def stop(self):
+                type(self).asked += 1
+                if type(self).asked > 12:  # past the stops in the middle of its actions
+                    self.stopping.set()
+                super().stop()
+
+            def sense(self, name):
+                if self.stopping.is_set() and threading.current_thread().name == "bodycheck-busy":
+                    raise OSError("the wire dropped when it was stopped")
+                return super().sense(name)
+        """,
+    )
+    report = run(folder, LIVE)
+    assert "a reading failed while stop() was being asked: OSError" in said(report, "stop")
 
 
 # ---------------------------------------------------------------------------------------------- range

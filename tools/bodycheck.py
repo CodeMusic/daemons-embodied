@@ -18,6 +18,11 @@ It is run twice, dry and then live, and it asks the book's seven things:
 tell. Dry, where an action ends is judged from its keyframes alone; live, the body is also asked where its joints
 are. So a native action's ending, and a stop() that halts nothing, are found only live.
 
+**stop() is asked in two ways.** In the middle of every action, from a second thread: the call is timed, and
+then nothing may move. Then again and again while another thread keeps the driver busy with status() and every
+sense: a stop() that waits its turn behind another call shows as a usual stop() over its time. That second part is
+evidence and not proof: only a driver's own tests can hold it in the middle of a call.
+
 **It plays an action plainly, by itself**: each keyframe sent and waited for, a native routine run and waited for,
 and the given actions walked to reach a posture. It needs no more of the body program than its hold on the driver
 (`Checked`) and the fall reflex. It never runs an action that sends, spends, deletes or moves, and it cannot run a
@@ -35,6 +40,7 @@ import argparse
 import errno
 import ipaddress
 import socket
+import statistics
 import threading
 import time
 from collections import deque
@@ -71,6 +77,8 @@ ASK_EVERY_S = 0.05
 WATCH_S = 0.2  # how long it watches a stopped body for movement
 RETURN_WITHIN_S = 5.0  # a stop() that has not returned by now is taken never to
 RANGE_MS = 500  # the time given to the moves that must be refused
+BUSY_STOPS = 20  # how often stop() is asked while another thread keeps the driver busy
+BUSY_GAP_S = 0.002  # real time between those: threads are what is being tried, not the clock
 FALL_BY_DEG = 20.0  # how far past its limit the simulated fall is
 
 
@@ -539,6 +547,65 @@ def _stops(sheet: Sheet, body: Checked, player: _Player, clock: Clock, finding: 
         player.recover()
     if slowest is not None:
         finding.notes.append(f"its slowest stop() took {slowest[0]:.2f} ms ({slowest[1]}); its time is {limit} ms")
+    _stops_while_busy(sheet, body, finding)
+    player.recover()
+
+
+def _stops_while_busy(sheet: Sheet, body: Checked, finding: _Finding) -> None:
+    """stop() waits for nothing: asked again and again while another thread keeps the driver busy with status()
+    and every sense, the usual stop() is still inside its time."""
+    limit = sheet.limits.stop_ms
+    begun, done = threading.Event(), threading.Event()
+    failed: list[BaseException] = []
+
+    def keep_busy() -> None:
+        # One thread, one call after another, as the body program makes them: only stop() is promised safe
+        # from any thread.
+        begun.set()
+        while not done.is_set():
+            try:
+                body.status()
+                for sense in sheet.senses:
+                    body.sense(sense.name)
+            except Exception as e:  # noqa: BLE001
+                failed.append(e)
+                return
+
+    busy = threading.Thread(target=keep_busy, name="bodycheck-busy", daemon=True)
+    busy.start()
+    begun.wait(RETURN_WITHIN_S)
+    took: list[float] = []
+    try:
+        for _ in range(BUSY_STOPS):
+            ms, raised = _stop_from_another_thread(body)
+            if ms is None:
+                finding.wrong.append(
+                    f"with its senses being read from another thread, stop() had not returned after {RETURN_WITHIN_S:g} s"
+                )
+                raise _CannotGoOn("stop() does not return")
+            if raised is not None:
+                finding.wrong.append(f"with its senses being read from another thread, stop() failed: {_why(raised)}")
+                return
+            took.append(ms)
+            time.sleep(BUSY_GAP_S)
+    finally:
+        done.set()
+        busy.join(RETURN_WITHIN_S)
+    if busy.is_alive():
+        finding.wrong.append(f"a reading begun while stop() was being asked had not answered after {RETURN_WITHIN_S:g} s")
+        raise _CannotGoOn("a sense does not answer")
+    if failed:
+        finding.wrong.append(f"a reading failed while stop() was being asked: {_why(failed[0])}")
+    usual = statistics.median(took)
+    if usual > limit:
+        finding.wrong.append(
+            f"with its senses being read from another thread, its usual stop() took {usual:.0f} ms, and its time is "
+            f"{limit} ms: stop() waits for nothing, not even for a call that holds the body"
+        )
+    else:
+        finding.notes.append(
+            f"asked {len(took)} times while its senses were being read from another thread, its usual stop() took {usual:.2f} ms"
+        )
 
 
 def _not_played(sheet: Sheet, finding: _Finding) -> list[Action]:
