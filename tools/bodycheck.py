@@ -713,12 +713,15 @@ class _NoNetwork:
 def _without_network(found: dict[str, _Finding], tried: list[str]) -> None:
     """The body still passes with no network: the rest was run with every outward connection refused."""
     finding = found["network"]
-    finding.ran = True
+    others = [found[key].outcome for key, _ in ITEMS if key != "network"]
     if not tried:
-        finding.notes.append("nothing reached for the network")
+        if NOT_RUN not in others:  # cut short, the check has not seen enough of the body to say
+            finding.ran = True
+            finding.notes.append("nothing reached for the network")
         return
+    finding.ran = True
     where = ", ".join(tried[:3]) + (", ..." if len(tried) > 3 else "")
-    passed = all(found[key].outcome in (PASS, NONE) for key, _ in ITEMS if key != "network")
+    passed = all(outcome in (PASS, NONE) for outcome in others)
     line = f"{len(tried)} outward connection(s) were tried and refused ({where})"
     if passed:
         finding.notes.append(f"{line}, and it passed without them")

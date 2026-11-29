@@ -132,7 +132,7 @@ def test_a_sheet_that_does_not_read_fails_and_nothing_else_is_run(simulated, tmp
 
     change_sheet(folder, in_radians)
     report = run(folder, DRY)
-    assert outcomes(report) == {"sheet": FAIL, **dict.fromkeys(KEYS[1:-1], NOT_RUN), "network": PASS}
+    assert outcomes(report) == {"sheet": FAIL, **dict.fromkeys(KEYS[1:], NOT_RUN)}
     assert "radians" in said(report, "sheet")
     assert not report.passed and report.body == "broken"  # it never learned the body's name
     assert report.lines()[-1] == "DID NOT PASS"
