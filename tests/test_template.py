@@ -33,7 +33,7 @@ SHEET_KEYS = (
     "frame",
     "actions",
 )
-ACTION_KEYS = ("name", "says", "origin", "uses", "from", "to", "flows", "class", "finish", "takes", "does", "knows")
+ACTION_KEYS = ("name", "also", "says", "origin", "uses", "from", "to", "flows", "class", "finish", "takes", "does", "knows")
 
 
 def test_the_template_reads_and_loads_on_any_computer():

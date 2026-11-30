@@ -2,8 +2,11 @@
 
 A daemon in a robot body. The design is reviewed (2026-11-24) and its tickets are B-1 onward. **Phase A, the
 foundations, is built** (B-2 to B-5: the sheet, the driver's calls, the simulated body, the body check, the
-wrapper to copy); phase B, the performance, is next, and no robot has moved yet. Tests: `python3 -m pytest` from
-this repository's root. The body check: `python3 -m tools.bodycheck wrappers/<body>`, dry and then `--live`.
+wrapper to copy). **The PiDog's wrapper is written** (B-13, B-14: `wrappers/pidog`) against SunFounder's library
+source and a stand-in for it, and has not met the dog: its ranges wait on the bench (B-12). Phase B, the
+performance, is next, and no robot has moved yet. Tests: `python3 -m pytest` from this repository's root (it finds
+`tests/` and each wrapper's own tests). The body check: `python3 -m tools.bodycheck wrappers/<body>`, dry and then
+`--live`; a wrapper that brings `standin.py` is checked anywhere with `--option standin=true`.
 
 ## Start here
 

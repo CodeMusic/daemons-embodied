@@ -1,0 +1,14 @@
+name: LIE
+says: lie down
+origin: given
+uses: [legs]
+from: any
+to: lie
+flows: false
+class: gesture
+finish: true
+takes: []
+does:
+  keyframes:
+    - {ms: 500, pose: {lf_upper: 45, lf_lower: -45, rf_upper: -45, rf_lower: 45, lh_upper: 45, lh_lower: -45, rh_upper: -45, rh_lower: 45}}
+knows: {ms: 500, runs: 0, clean: 0}

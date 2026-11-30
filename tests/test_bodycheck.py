@@ -99,6 +99,17 @@ def test_a_body_with_no_hardware_passes_live(simulated):
     assert said(report, "postures") == ""  # live, every ending was asked of the body itself
 
 
+@pytest.mark.parametrize("mode", [DRY, LIVE])
+def test_a_body_with_hardware_passes_on_the_stand_in_for_its_makers_library(mode):
+    """A body whose folder brings a stand-in for its maker's library is checked through its own driver, on any
+    computer. Its driver is the one that will run on the body; only the library under it is stood in for."""
+    found = bodies.with_standin()
+    assert found, "no body with hardware brings a stand-in for its library"
+    for w in found:
+        report = run(w.folder, mode, standin=True)
+        assert outcomes(report) == dict.fromkeys(KEYS, PASS), "\n".join(report.lines())
+
+
 def test_the_report_reads_as_lines(simulated):
     lines = run(simulated.folder, DRY, powered=False).lines()
     assert lines[0].startswith("THE BODY CHECK, dry: ") and "DRAFT" in lines[0]

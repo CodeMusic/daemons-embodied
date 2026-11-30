@@ -2,6 +2,7 @@
 # This one and LOWER are a pair, so that the body can get from each of its postures to the other by itself.
 
 name: RAISE             # in capitals, with underscores between its words
+also: [LIFT]            # its other spellings: older names that still mean it, written as names are. Or []
 says: lift the arm      # its one line: what the daemon is told this does
 origin: given           # given (it came with the body), shown, tried, found or joined
 uses: [arm]             # the channels it needs

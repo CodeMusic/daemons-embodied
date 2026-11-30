@@ -1,0 +1,14 @@
+name: STAND
+says: stand up
+origin: given
+uses: [legs]
+from: any
+to: stand
+flows: false
+class: gesture
+finish: true
+takes: []
+does:
+  keyframes:
+    - {ms: 500, pose: {lf_upper: 40.6, lf_lower: 15.5, rf_upper: -40.6, rf_lower: -15.5, lh_upper: 60.3, lh_lower: 5.3, rh_upper: -60.3, rh_lower: -5.3}}
+knows: {ms: 500, runs: 0, clean: 0}

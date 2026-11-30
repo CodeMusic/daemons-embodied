@@ -179,6 +179,11 @@ def _action(which, **changes):
         (_action("WAVE", takes=[{"name": "times", "min": 1, "max": 5, "default": 9}]), "its default is outside its own range"),
         (_action("WAVE", takes=[{"name": "way", "one_of": ["wide"], "default": "small"}]), "its default is not one of its own words"),
         (_action("WAVE", name="RAISE"), "'RAISE' is already in raise.yaml"),
+        (_action("WAVE", also=["RAISE"]), "'RAISE' is already in raise.yaml"),
+        (_action("RAISE", also=["lift it"]), "'also' lists its other spellings"),
+        (_action("RAISE", also="LIFT"), "'also' lists its other spellings"),
+        (_action("RAISE", also=["RAISE"]), "'also' names each other spelling once, and not the action's own name"),
+        (_action("RAISE", also=["LIFT", "LIFT"]), "'also' names each other spelling once"),
     ],
 )
 def test_what_is_wrong_with_an_action_is_said(tmp_path, good, good_actions, change, says):
@@ -201,6 +206,15 @@ def test_an_action_record(body):
     assert raise_.does.form == "keyframes" and raise_.ms == 400
     assert wave.starts == ("down", "up") and wave.ends is None and wave.ends_in("up") == "up"
     assert wave.does.form == "native" and wave.does.native == "wave" and wave.ms == 900
+
+
+def test_an_action_keeps_its_other_spellings(tmp_path, good, good_actions):
+    good_actions["RAISE"]["also"] = ["LIFT", "LIFT_ARM"]
+    s = sheets.read(write_body(tmp_path / "b", good, good_actions))
+    assert s.action("RAISE").also == ("LIFT", "LIFT_ARM") and s.action("WAVE").also == ()
+    good_actions["WAVE"]["also"] = ["LIFT"]  # one spelling, two actions
+    found = sheets.problems(write_body(tmp_path / "c", good, good_actions))
+    assert any("'LIFT' is already in raise.yaml" in line for line in found), found
 
 
 def test_a_generator_is_read_as_a_form(tmp_path, good, good_actions):

@@ -175,6 +175,7 @@ class Action:
     takes: tuple[Takes, ...]
     does: Does
     knows: Knows
+    also: tuple[str, ...] = ()  # its other spellings: older names that still mean it, `{wag tail}` for WAG
 
     def ends_in(self, start: str) -> str:
         return self.ends if self.ends is not None else start
@@ -784,15 +785,17 @@ def _read_actions(
             r.say("sheet", f"its actions folder '{where}' is not there")
         return []
     actions: list[Action] = []
-    seen: dict[str, str] = {}
+    seen: dict[str, str] = {}  # every name and every other spelling, and the file that holds it
     for file in sorted(actions_dir.glob("*.yaml")):
         action = _read_action(file, by_id, channels, postures, r)
         if action is None:
             continue
-        if action.name in seen:
-            r.say(f"action {file.name}", f"'{action.name}' is already in {seen[action.name]}")
+        taken = [n for n in (action.name, *action.also) if n in seen]
+        if taken:
+            r.say(f"action {file.name}", f"'{taken[0]}' is already in {seen[taken[0]]}")
             continue
-        seen[action.name] = file.name
+        for n in (action.name, *action.also):
+            seen[n] = file.name
         actions.append(action)
     return actions
 
@@ -809,7 +812,7 @@ def _read_action(
         raw,
         where,
         required=("name", "says", "origin", "uses", "from", "flows", "class", "does"),
-        optional=("to", "finish", "takes", "knows"),
+        optional=("to", "finish", "takes", "knows", "also"),
     )
     if not d:
         return None
@@ -819,6 +822,14 @@ def _read_action(
         name = None
     else:
         where = f"action {name}"
+
+    also = d.get("also", [])
+    if not isinstance(also, list) or not all(isinstance(a, str) and _NAME.match(a) for a in also):
+        r.say(where, "'also' lists its other spellings, each written as a name is: WAG_TAIL")
+        also = []
+    elif name in also or len(set(also)) != len(also):
+        r.say(where, "'also' names each other spelling once, and not the action's own name")
+        also = []
 
     says = d.get("says")
     if not isinstance(says, str) or not says.strip() or "\n" in says.strip():
@@ -872,7 +883,7 @@ def _read_action(
 
     if len(r.problems) > before or name is None or does is None:
         return None
-    return Action(name, says.strip(), origin, uses, starts, ends, flows, klass, finish, tuple(takes), does, knows)
+    return Action(name, says.strip(), origin, uses, starts, ends, flows, klass, finish, tuple(takes), does, knows, tuple(also))
 
 
 def _read_takes(raw: Any, where: str, r: _Reader) -> list[Takes]:

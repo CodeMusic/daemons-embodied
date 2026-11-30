@@ -1,0 +1,15 @@
+name: LIE_PAWS_OUT
+also: [LIE_WITH_HANDS_OUT]
+says: lie down with its front paws stretched out
+origin: given
+uses: [legs]
+from: any
+to: lie_paws_out
+flows: false
+class: gesture
+finish: true
+takes: []
+does:
+  keyframes:
+    - {ms: 500, pose: {lf_upper: -60, lf_lower: 60, rf_upper: 60, rf_lower: -60, lh_upper: 45, lh_lower: -45, rh_upper: -45, rh_lower: 45}}
+knows: {ms: 500, runs: 0, clean: 0}

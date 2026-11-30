@@ -28,3 +28,18 @@ def without_hardware() -> list[wrapper.Wrapper]:
         if not w.driver_class.hardware:
             out.append(w)
     return out
+
+
+STANDIN = "standin.py"  # a stand-in for a body's maker's library, kept in its folder; its driver takes `standin=true`
+
+
+def with_standin() -> list[wrapper.Wrapper]:
+    """The bodies with hardware that bring a stand-in for their maker's library, so their drivers run anywhere."""
+    out = []
+    for folder in folders():
+        if folder.name.startswith("_") or not (folder / STANDIN).is_file():
+            continue
+        w = wrapper.load(folder)
+        if w.driver_class.hardware:
+            out.append(w)
+    return out

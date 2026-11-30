@@ -1,0 +1,57 @@
+# The PiDog: SunFounder's robot dog, the first body (the design book, Part 12). Every word a person reads is DRAFT.
+#
+# Its angles are the library's own servo angles, so that SunFounder's numbers and RoverByteOS's read the same here:
+#
+#   legs   as the library's legs_move takes them, in its order: left front, right front, left hind, right hind,
+#          each upper then lower. The right side mirrors the left, so LIE is 45, -45 on the left and -45, 45 on
+#          the right.
+#   head   as head_move_raw takes it: yaw, roll, pitch, before the 45 degrees the library adds to the pitch.
+#   tail   as tail_move takes it.
+#
+# THE RANGES ARE NOT MEASURED YET (B-12). The legs and the tail have the servo's half turn, which is all the library
+# publishes; the head has the library's own limits. A safe range for each leg is measured on the bench, and those
+# numbers replace these. Until they do, run the body check live with a hand near its switch.
+#
+# Its rest is the library's: the dog starts lying, head and tail straight. Its postures give the legs only: the head
+# and the tail are free in every one of them.
+#
+# Angles are degrees, lengths are metres, speeds are degrees a second.
+
+body: pidog
+name: PiDog
+shape: quadruped
+maker: SunFounder
+joints:
+  - {id: lf_upper,   channel: legs, min: -90, max: 90, rest: 45,  top_speed: 428, feels: none}
+  - {id: lf_lower,   channel: legs, min: -90, max: 90, rest: -45, top_speed: 428, feels: none}
+  - {id: rf_upper,   channel: legs, min: -90, max: 90, rest: -45, top_speed: 428, feels: none}
+  - {id: rf_lower,   channel: legs, min: -90, max: 90, rest: 45,  top_speed: 428, feels: none}
+  - {id: lh_upper,   channel: legs, min: -90, max: 90, rest: 45,  top_speed: 428, feels: none}
+  - {id: lh_lower,   channel: legs, min: -90, max: 90, rest: -45, top_speed: 428, feels: none}
+  - {id: rh_upper,   channel: legs, min: -90, max: 90, rest: -45, top_speed: 428, feels: none}
+  - {id: rh_lower,   channel: legs, min: -90, max: 90, rest: 45,  top_speed: 428, feels: none}
+  - {id: head_yaw,   channel: head, min: -90, max: 90, rest: 0,   top_speed: 300, feels: none}
+  - {id: head_roll,  channel: head, min: -70, max: 70, rest: 0,   top_speed: 300, feels: none}
+  - {id: head_pitch, channel: head, min: -45, max: 30, rest: 0,   top_speed: 300, feels: none}
+  - {id: tail,       channel: tail, min: -90, max: 90, rest: 0,   top_speed: 500, feels: none}
+senses:
+  balance:  {kind: balance, rate_hz: 20}                       # its SH3001, read twenty times a second
+  distance: {kind: range, min_m: 0.02, max_m: 2.5}             # the ultrasonic sensor in its head
+  touch:    {kind: touch, pads: [front, rear], strokes: true}  # the two pads on its head
+  ears:     {kind: sound_bearing, step_deg: 20}                # its three microphones' bearing
+  eye:      {kind: sight}                                      # the camera in its nose
+  cell:     {kind: cell, full_v: 8.4, low_v: 6.8, empty_v: 6.4}  # two 18650s; the pack cuts off hard at 6.0 V
+voice:  {speaker: true, microphone: true}
+lights: {kind: strip, count: 11}
+postures:
+  lie:          {lf_upper: 45,   lf_lower: -45,  rf_upper: -45,   rf_lower: 45,   lh_upper: 45,   lh_lower: -45, rh_upper: -45,   rh_lower: 45}
+  sit:          {lf_upper: 30,   lf_lower: 60,   rf_upper: -30,   rf_lower: -60,  lh_upper: 80,   lh_lower: -45, rh_upper: -80,   rh_lower: 45}
+  stand:        {lf_upper: 40.6, lf_lower: 15.5, rf_upper: -40.6, rf_lower: -15.5, lh_upper: 60.3, lh_lower: 5.3, rh_upper: -60.3, rh_lower: -5.3}
+  half_sit:     {lf_upper: 25,   lf_lower: 25,   rf_upper: -25,   rf_lower: -25,  lh_upper: 64,   lh_lower: -45, rh_upper: -64,   rh_lower: 45}
+  lie_paws_out: {lf_upper: -60,  lf_lower: 60,   rf_upper: 60,    rf_lower: -60,  lh_upper: 45,   lh_lower: -45, rh_upper: -45,   rh_lower: 45}
+settle: lie
+limits:
+  tilt_deg: 40      # DRAFT until the bench: how far it may lean before it has fallen
+  hold_s: 5         # DRAFT: its fur warms its servos, and the bench says how long a pose may be held (B-12)
+  rest_ratio: 2.0   # DRAFT: the same
+actions: actions/

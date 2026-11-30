@@ -70,6 +70,11 @@ has and take out the rest.
   `status().moving`, and where each joint was last sent by `status().pose`.
 - **What the driver needs to find its hardware** (a port, an address) is an option of its own, given from the
   body's own configuration. It is never written in the repository.
+- **A stand-in for the maker's library is worth writing** (`standin.py` beside the driver, as the PiDog's is): what
+  the driver reaches, under the same names, behaving as the library's own source does. Give the driver an option
+  `standin` that brings it in instead of the library. Then the body check runs on any computer
+  (`--option standin=true`), and the tests put your driver through every line of it before the body is on the desk.
+  Tests that name your body go in its own folder, as `test_<your-body>.py`: nowhere else may name it.
 
 ## 4. Run the body check dry, then live
 

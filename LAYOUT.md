@@ -20,10 +20,10 @@
 | `practice/` | the trial harness; shown, tried, found; the night | to come |
 | `wrappers/_template/` | copy this to add a body: a sheet with every key explained where it stands, two actions, and a driver whose calls wait to be written (its own range check is written already) | B-5 (2026-11-29) |
 | `wrappers/sim/` | a body with no hardware: its sheet, its ten actions, a driver that answers every call, the stick figure and the page it draws itself on (`python3 -m wrappers.sim`) | B-3 (2026-11-25) |
-| `wrappers/pidog/` | the first body | to come (B-13) |
+| `wrappers/pidog/` | the first body, SunFounder's PiDog: its sheet in the library's own servo angles, its driver (its own motion loop over the library's servo writes, and every trap of the library's covered), `standin.py` (a stand-in for the library, so it runs anywhere), its own tests, and its 45 given actions in `actions/`. It has not met the dog: its ranges wait on the bench (B-12) | B-13, B-14 (2026-11-30) |
 | `tools/` | `bodycheck.py`, the body check, the one test a wrapper must pass, run dry and then live (`python3 -m tools.bodycheck wrappers/<body>`). Install and the service files are to come | B-4 (2026-11-29) |
 | `docs/` | pages on the code: `adding-a-body.md`, the five steps. The design itself is a book, kept in DAEMONS | B-5 (2026-11-29) |
-| `tests/` | the checks: `python3 -m pytest` from the repository's root (`requirements-dev.txt`) | B-2 |
+| `tests/` | the checks: `python3 -m pytest` from the repository's root (`requirements-dev.txt`). It also finds each wrapper's own tests in its folder (`wrappers/<body>/test_<body>.py`), the only tests that may name a kind of body, and puts each wrapper that brings a `standin.py` through the body check on it | B-2 |
 
 THE BRAIN's interface is not kept here: it is pinned by tag from a repository of its own (B-35).
 
