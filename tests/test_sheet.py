@@ -171,7 +171,7 @@ def _action(which, **changes):
         (_action("RAISE", does={"keyframes": [{"ms": 0, "pose": {"elbow": 20}}]}), "'ms' is a whole number of milliseconds"),
         (_action("RAISE", does={"keyframes": [{"ms": 100, "pose": {"elbow": 0}}, {"ms": 100, "pose": {"elbow": 120}}]}),
          "over its top speed 300"),
-        (_action("RAISE", does={"native": "lift", "keyframes": []}), "exactly one of native, keyframes or generator"),
+        (_action("RAISE", does={"native": "lift", "keyframes": []}), "exactly one of native, keyframes, generator or reads"),
         (_action("RAISE", does={"command": "anything at all"}), "does not know the key 'command'"),
         (_action("RAISE", does={"native": "os.system"}), "'native' is a short plain name"),
         (_action("WAVE", knows=None), "a native routine needs 'knows: {ms: ...}'"),
@@ -184,6 +184,10 @@ def _action(which, **changes):
         (_action("RAISE", also="LIFT"), "'also' lists its other spellings"),
         (_action("RAISE", also=["RAISE"]), "'also' names each other spelling once, and not the action's own name"),
         (_action("RAISE", also=["LIFT", "LIFT"]), "'also' names each other spelling once"),
+        (_action("WAVE", does={"reads": "nose"}, **{"class": "asks"}), "'reads' names 'nose', which is not one of this body's senses"),
+        (_action("WAVE", does={"reads": "eye"}), "an action that reads a sense asks, and its 'class' is asks"),
+        (_action("WAVE", does={"reads": "eye", "native": "wave"}), "exactly one of native, keyframes, generator or reads"),
+        (_action("RAISE", uses=[]), "'uses' lists the channels it needs"),
     ],
 )
 def test_what_is_wrong_with_an_action_is_said(tmp_path, good, good_actions, change, says):
@@ -197,6 +201,22 @@ def test_a_keyframe_may_only_move_the_channels_the_action_uses(tmp_path, good, g
     good_actions["RAISE"]["does"] = {"keyframes": [{"ms": 400, "pose": {"neck": 10}}]}
     found = sheets.problems(write_body(tmp_path / "b", good, good_actions))
     assert any("the channel 'head', which the action does not say it uses" in line for line in found), found
+
+
+def test_an_action_that_asks_reads_one_of_its_senses_and_moves_nothing(tmp_path, good, good_actions):
+    good_actions["LOOK"] = {
+        "name": "LOOK",
+        "says": "look, and be told what you see",
+        "origin": "given",
+        "uses": [],
+        "from": "any",
+        "flows": False,
+        "class": "asks",
+        "takes": [],
+        "does": {"reads": "eye"},
+    }
+    look = sheets.read(write_body(tmp_path / "b", good, good_actions)).action("LOOK")
+    assert look.does.form == "reads" and look.does.reads == "eye" and look.uses == () and look.ms == 0
 
 
 def test_an_action_record(body):

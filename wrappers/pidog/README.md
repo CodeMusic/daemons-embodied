@@ -10,7 +10,7 @@ proved on a stand-in for that library, so everything here runs on any computer. 
 | File | What it is |
 |---|---|
 | `sheet.yaml` | twelve joints on three channels, six senses, a voice, eleven lights, its postures |
-| `actions/` | the 45 actions it comes with (B-14): SunFounder's, the user's own from RoverByteOS, under one set of names |
+| `actions/` | the 48 actions it comes with (B-14): SunFounder's, the user's own from RoverByteOS, and three that ask, under one set of names |
 | `driver.py` | the ten calls, through the library: its own motion loop, its own timing, its own stop |
 | `standin.py` | a stand-in for the library, and the WORLD a hand makes for it (tip it, pat it, a sound from one side) |
 | `test_pidog.py` | each of the library's traps, proved covered on the stand-in |
@@ -20,7 +20,7 @@ proved on a stand-in for that library, so everything here runs on any computer. 
     python3 -m tools.bodycheck wrappers/pidog --live                           # on the dog, on the floor
 
 On the dog the check takes several minutes each way: it plays every action from every posture it may start in, and
-most of its 45 start from any of six.
+most of its 48 start from any of six.
 
 ## Its angles are the library's
 
@@ -50,7 +50,7 @@ The stand-in raises on every one of those calls, so each test and each check run
 
 - **Its backward walk asks each upper leg for up to 112 degrees**, past the servo's half turn, for two or three
   frames. The servo has always stopped it at 90. The driver fits BACKWARD into the range (`fit=True` in ROUTINES)
-  and refuses any other routine that leaves it. DRAFT: the user decides.
+  and refuses any other routine that leaves it: the user's choice (2026-11-30).
 - **RoverByteOS's BOTTLE_FLIP sends its hind legs to 100 and -100**: the servo stopped those at 90 too, and 90 is
   what its action file says.
 - **Its ultrasonic sensor answers in centimetres**, -1 with no echo and -2 when a reading goes wrong.

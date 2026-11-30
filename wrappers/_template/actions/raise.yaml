@@ -16,11 +16,13 @@ finish: true            # must it finish once it has begun?
 #   takes: [{name: times, min: 1, max: 5, default: 2}, {name: way, one_of: [wide, small], default: wide}]
 takes: []
 
-# What it does, in exactly one of three forms.
+# What it does, in exactly one of four forms.
 #   keyframes   poses, each with the time to reach it. Every joint must be on a channel this action uses, stay
 #               inside its range, and turn no faster than its top speed
 #   native      one of the maker's own routines, by its key in the driver's closed table:  does: {native: wave}
 #   generator   a named pattern with its numbers:  does: {generator: trot, with: {stride: 3}}
+#   reads       an action that ASKS: one of the sheet's senses, read and handed back to the daemon. Its class is
+#               asks, and it may use no channel at all (uses: []):  does: {reads: eye}
 does:
   keyframes:
     - {ms: 400, pose: {shoulder: 60, elbow: 90}}

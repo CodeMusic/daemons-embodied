@@ -142,6 +142,7 @@ class Does:
     keyframes: tuple[Keyframe, ...] = ()
     generator: str | None = None
     numbers: Mapping[str, float] = field(default_factory=dict)  # a generator's numbers
+    reads: str | None = None  # an action that asks: the sense it reads, whose reading goes back to the model
 
     @property
     def form(self) -> str:
@@ -149,6 +150,8 @@ class Does:
             return "native"
         if self.generator is not None:
             return "generator"
+        if self.reads is not None:
+            return "reads"
         return "keyframes"
 
 
@@ -512,7 +515,7 @@ def _read(path: Path) -> tuple[Sheet | None, list[str]]:
     if lights is not None:
         channels.append("lights")
 
-    actions = _read_actions(raw, folder, by_id, channels, postures, r)
+    actions = _read_actions(raw, folder, by_id, channels, postures, [s.name for s in senses], r)
 
     if r.problems:
         return None, r.problems
@@ -773,7 +776,13 @@ def _read_frame(raw: Any, by_id: dict[str, Joint], r: _Reader) -> Frame | None:
 
 
 def _read_actions(
-    raw: dict, folder: Path, by_id: dict[str, Joint], channels: list[str], postures: list[Posture], r: _Reader
+    raw: dict,
+    folder: Path,
+    by_id: dict[str, Joint],
+    channels: list[str],
+    postures: list[Posture],
+    senses: list[str],
+    r: _Reader,
 ) -> list[Action]:
     where = raw.get("actions", "actions/")
     if not isinstance(where, str) or not where or where.startswith(("/", "~")) or ".." in Path(where).parts:
@@ -787,7 +796,7 @@ def _read_actions(
     actions: list[Action] = []
     seen: dict[str, str] = {}  # every name and every other spelling, and the file that holds it
     for file in sorted(actions_dir.glob("*.yaml")):
-        action = _read_action(file, by_id, channels, postures, r)
+        action = _read_action(file, by_id, channels, postures, senses, r)
         if action is None:
             continue
         taken = [n for n in (action.name, *action.also) if n in seen]
@@ -801,7 +810,7 @@ def _read_actions(
 
 
 def _read_action(
-    file: Path, by_id: dict[str, Joint], channels: list[str], postures: list[Posture], r: _Reader
+    file: Path, by_id: dict[str, Joint], channels: list[str], postures: list[Posture], senses: list[str], r: _Reader
 ) -> Action | None:
     where = f"action {file.name}"
     before = len(r.problems)
@@ -843,8 +852,9 @@ def _read_action(
         r.say(where, f"'class' is one of {', '.join(CLASSES)}")
 
     uses = d.get("uses")
+    reads = isinstance(d.get("does"), dict) and "reads" in d["does"]  # an action that only reads moves nothing
     if "uses" in d:
-        if not isinstance(uses, list) or not uses:
+        if not isinstance(uses, list) or (not uses and not reads):
             r.say(where, "'uses' lists the channels it needs")
             uses = []
         for c in uses:
@@ -876,8 +886,10 @@ def _read_action(
     flows = r.flag(d, "flows", where)
     finish = r.flag(d, "finish", where)
     takes = _read_takes(d.get("takes", []), where, r)
-    does = _read_does(d.get("does"), where, by_id, uses, r)
+    does = _read_does(d.get("does"), where, by_id, uses, senses, r)
     knows = _read_knows(d.get("knows"), where, r)
+    if does is not None and does.form == "reads" and klass != "asks":
+        r.say(where, "an action that reads a sense asks, and its 'class' is asks")
     if does is not None and does.form == "native" and knows.ms < 1:
         r.say(where, "a native routine needs 'knows: {ms: ...}': how long it takes is all the body can time it by")
 
@@ -921,16 +933,26 @@ def _read_takes(raw: Any, where: str, r: _Reader) -> list[Takes]:
     return takes
 
 
-def _read_does(raw: Any, where: str, by_id: dict[str, Joint], uses: tuple[str, ...], r: _Reader) -> Does | None:
-    # Three forms and no fourth: nothing here can name the driver's command(raw).
-    d = r.table(raw, f"{where}, 'does'", optional=("native", "keyframes", "generator", "with"))
-    forms = [k for k in ("native", "keyframes", "generator") if k in d]
+def _read_does(
+    raw: Any, where: str, by_id: dict[str, Joint], uses: tuple[str, ...], senses: list[str], r: _Reader
+) -> Does | None:
+    # Four forms and no fifth: nothing here can name the driver's command(raw).
+    d = r.table(raw, f"{where}, 'does'", optional=("native", "keyframes", "generator", "with", "reads"))
+    forms = [k for k in ("native", "keyframes", "generator", "reads") if k in d]
     if len(forms) != 1:
-        r.say(where, "'does' takes exactly one of native, keyframes or generator")
+        r.say(where, "'does' takes exactly one of native, keyframes, generator or reads")
         return None
     form = forms[0]
     if "with" in d and form != "generator":
         r.say(where, "'with' holds a generator's numbers, and this is not one")
+    if form == "reads":
+        # An action that asks (the user's choice, 2026-11-30): it reads one of the sheet's senses, and the
+        # reading goes back to the model. It names the sense; nothing else.
+        key = r.ident(d, "reads", f"{where}, 'does'")
+        if key is not None and key not in senses:
+            r.say(where, f"'reads' names '{key}', which is not one of this body's senses")
+            return None
+        return Does(reads=key) if key is not None else None
     if form == "native":
         key = r.ident(d, "native", f"{where}, 'does'")
         return Does(native=key) if key is not None else None

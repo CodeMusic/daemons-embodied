@@ -1,0 +1,13 @@
+# An action that asks: it reads one sense, and the reading goes back to the daemon (the user's choice, 2026-11-30).
+name: MEASURE
+says: measure how far the nearest thing ahead is
+origin: given
+uses: []
+from: any
+to: same
+flows: false
+class: asks
+finish: false
+takes: []
+does: {reads: distance}
+knows: {ms: 0, runs: 0, clean: 0}

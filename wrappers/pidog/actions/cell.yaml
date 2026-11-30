@@ -1,0 +1,13 @@
+# An action that asks: it reads one sense, and the reading goes back to the daemon (the user's choice, 2026-11-30).
+name: CELL
+says: tell how much charge its cell has left
+origin: given
+uses: []
+from: any
+to: same
+flows: false
+class: asks
+finish: false
+takes: []
+does: {reads: cell}
+knows: {ms: 0, runs: 0, clean: 0}

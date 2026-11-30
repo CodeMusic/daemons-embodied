@@ -80,7 +80,7 @@ class Noise:
 #
 # BACKWARD is fitted. The library's backward walk, as its own walk.py works it out, sends each upper leg past the
 # servo's half turn for two or three frames (to 112 degrees, 2026-11-30); the servo has always stopped it at 90.
-# Every other routine is refused whole if a frame leaves the range. DRAFT: fitting it is a choice for the user.
+# Every other routine is refused whole if a frame leaves the range. Fitting it is the user's choice (2026-11-30).
 ROUTINES: dict[str, Gait | Noise] = {
     "forward": Gait("forward", 98),
     "backward": Gait("backward", 98, fit=True),

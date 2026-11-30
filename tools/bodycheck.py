@@ -320,6 +320,8 @@ class _Player:
                 step = frame.ms if until_ms is None else min(frame.ms, until_ms - gone)
                 self.clock.sleep(step / 1000.0)
                 gone += step
+        elif action.does.form == "reads":
+            self.body.sense(action.does.reads)  # it asks: the reading would go back to the model, and nothing moves
         else:
             self.body.run(action.does.native, action.arguments())
             self.clock.sleep((action.ms if until_ms is None else until_ms) / 1000.0)
