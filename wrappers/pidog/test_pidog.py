@@ -245,6 +245,29 @@ def test_distance_balance_and_the_cell_read_in_their_units(dog):
     assert dog.sense("cell")["percent"] == 60.0
 
 
+def test_connect_waits_a_little_for_the_balance_sensors_first_reading(clock, monkeypatch):
+    """The library's balance thread finds its own level first, and has no roll or pitch until it has."""
+    real = STANDIN.Pidog.__init__
+
+    def late(self):
+        real(self)
+        del self.pitch, self.roll
+
+        def found_level():
+            time.sleep(0.3)
+            self.pitch, self.roll = 0.0, 0.0
+
+        threading.Thread(target=found_level, daemon=True).start()
+
+    monkeypatch.setattr(STANDIN.Pidog, "__init__", late)
+    d = W.driver(standin=True, clock=clock)
+    d.connect()
+    try:
+        assert d.sense("balance")["pitch_deg"] == 0.0
+    finally:
+        d.close()
+
+
 def test_its_eye_and_its_ear_are_opened_only_when_first_used(dog):
     assert dog._eye is None and dog._ear is None
     frame = dog.sense("eye")

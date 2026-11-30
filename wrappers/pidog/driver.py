@@ -103,6 +103,7 @@ TOUCH_HOLD_S = 0.5  # a touch is reported this long after it was felt
 BEARING_HOLD_S = 1.0  # a sound's bearing, this long after it was heard
 SETTLE_DEG_S = 120.0  # it settles gently
 CLOSE_WITHIN_S = 5.0  # close() waits this long, at most, for the dog to settle
+BALANCE_WITHIN_S = 3.0  # connect() waits this long, at most, for the balance sensor's first reading
 GYRO_LSB_PER_DPS = 16.4  # the balance sensor's scale, as the library sets it
 HEAT_FILE = Path("/sys/class/thermal/thermal_zone0/temp")  # the processor's heat, in thousandths of a degree
 TOUCHES = {"L": ("rear", None), "R": ("front", None), "LS": ("rear", "forward"), "RS": ("front", "back")}
@@ -211,6 +212,7 @@ class Driver(BaseDriver):
             }
             self._ending.clear()
         self._read_slowly()
+        self._await_balance()
         self._threads = [
             threading.Thread(target=self._drive, name="body-motion", daemon=True),
             threading.Thread(target=self._watch, name="body-senses", daemon=True),
@@ -534,6 +536,19 @@ class Driver(BaseDriver):
             if time.monotonic() - slow_at >= SLOW_S:
                 slow_at = time.monotonic()
                 self._read_slowly()
+
+    def _await_balance(self) -> None:
+        """The library's balance thread finds its own level before its first reading, ten samples a tenth of a
+        second apart, and only then has a roll and a pitch. Wait for them, a little, in real time: a body whose
+        balance never answers is told by sense() and status()."""
+        dog = self._dog
+        if dog is None or getattr(dog, "imu", None) is None:
+            return
+        until = time.monotonic() + BALANCE_WITHIN_S
+        while time.monotonic() < until:
+            if _number(getattr(dog, "roll", None)) is not None and _number(getattr(dog, "pitch", None)) is not None:
+                return
+            time.sleep(0.05)
 
     def _read_slowly(self) -> None:
         dog = self._dog
