@@ -1,0 +1,14 @@
+# How long its sound file lasts is a guess until the dog plays it (B-12).
+name: SNORE
+also: [SNORING]
+says: snore
+origin: given
+uses: [voice]
+from: any
+to: same
+flows: true
+class: sound
+finish: false
+takes: []
+does: {native: snore}
+knows: {ms: 2500, runs: 0, clean: 0}

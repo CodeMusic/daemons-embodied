@@ -1,0 +1,47 @@
+name: RELAX_NECK
+says: roll its neck round to loosen it
+origin: given
+uses: [head]
+from: any
+to: same
+flows: true
+class: gesture
+finish: false
+takes: []
+does:
+  keyframes:
+    - {ms: 200, pose: {head_yaw: 0, head_roll: 0, head_pitch: -45}}
+    - {ms: 200, pose: {head_yaw: 3.1, head_roll: 13.9, head_pitch: -45}}
+    - {ms: 200, pose: {head_yaw: 5.9, head_roll: 26.4, head_pitch: -45}}
+    - {ms: 200, pose: {head_yaw: 8.1, head_roll: 36.4, head_pitch: -45}}
+    - {ms: 200, pose: {head_yaw: 9.5, head_roll: 42.8, head_pitch: -41.2}}
+    - {ms: 200, pose: {head_yaw: 10, head_roll: 45, head_pitch: -35}}
+    - {ms: 200, pose: {head_yaw: 9.5, head_roll: 42.8, head_pitch: -28.8}}
+    - {ms: 200, pose: {head_yaw: 8.1, head_roll: 36.4, head_pitch: -23.2}}
+    - {ms: 200, pose: {head_yaw: 5.9, head_roll: 26.4, head_pitch: -18.8}}
+    - {ms: 200, pose: {head_yaw: 3.1, head_roll: 13.9, head_pitch: -16}}
+    - {ms: 200, pose: {head_yaw: 0, head_roll: 0, head_pitch: -15}}
+    - {ms: 200, pose: {head_yaw: -3.1, head_roll: -13.9, head_pitch: -16}}
+    - {ms: 200, pose: {head_yaw: -5.9, head_roll: -26.4, head_pitch: -18.8}}
+    - {ms: 200, pose: {head_yaw: -8.1, head_roll: -36.4, head_pitch: -23.2}}
+    - {ms: 200, pose: {head_yaw: -9.5, head_roll: -42.8, head_pitch: -28.8}}
+    - {ms: 200, pose: {head_yaw: -10, head_roll: -45, head_pitch: -35}}
+    - {ms: 200, pose: {head_yaw: -9.5, head_roll: -42.8, head_pitch: -41.2}}
+    - {ms: 200, pose: {head_yaw: -8.1, head_roll: -36.4, head_pitch: -45}}
+    - {ms: 200, pose: {head_yaw: -5.9, head_roll: -26.4, head_pitch: -45}}
+    - {ms: 200, pose: {head_yaw: -3.1, head_roll: -13.9, head_pitch: -45}}
+    - {ms: 200, pose: {head_yaw: 0, head_roll: 0, head_pitch: -45}}
+    - {ms: 300, pose: {head_yaw: 0, head_roll: 0, head_pitch: -45}}
+    - {ms: 200, pose: {head_yaw: 0, head_roll: 0, head_pitch: -30}}
+    - {ms: 200, pose: {head_yaw: 0, head_roll: 45, head_pitch: -30}}
+    - {ms: 200, pose: {head_yaw: 0, head_roll: 25, head_pitch: -30}}
+    - {ms: 200, pose: {head_yaw: 0, head_roll: 45, head_pitch: -30}}
+    - {ms: 200, pose: {head_yaw: 0, head_roll: 25, head_pitch: -30}}
+    - {ms: 200, pose: {head_yaw: 0, head_roll: 0, head_pitch: -30}}
+    - {ms: 20, pose: {head_yaw: 0, head_roll: 0, head_pitch: -30}}
+    - {ms: 200, pose: {head_yaw: 0, head_roll: -45, head_pitch: -30}}
+    - {ms: 200, pose: {head_yaw: 0, head_roll: -25, head_pitch: -30}}
+    - {ms: 200, pose: {head_yaw: 0, head_roll: -45, head_pitch: -30}}
+    - {ms: 200, pose: {head_yaw: 0, head_roll: -25, head_pitch: -30}}
+    - {ms: 200, pose: {head_yaw: 0, head_roll: 0, head_pitch: -35}}
+knows: {ms: 6720, runs: 0, clean: 0}

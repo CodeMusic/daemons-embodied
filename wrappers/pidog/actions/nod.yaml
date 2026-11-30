@@ -1,0 +1,25 @@
+# The library's nod reaches below the head's lowest pitch, and stops there, as the library does.
+name: NOD
+says: nod yes
+origin: given
+uses: [head]
+from: any
+to: same
+flows: true
+class: gesture
+finish: false
+takes: []
+does:
+  keyframes:
+    - {ms: 120, pose: {head_yaw: 0, head_roll: 0, head_pitch: -35}}
+    - {ms: 100, pose: {head_yaw: 0, head_roll: 0, head_pitch: -38.8}}
+    - {ms: 100, pose: {head_yaw: 0, head_roll: 0, head_pitch: -45}}
+    - {ms: 60, pose: {head_yaw: 0, head_roll: 0, head_pitch: -45}}
+    - {ms: 100, pose: {head_yaw: 0, head_roll: 0, head_pitch: -38.8}}
+    - {ms: 100, pose: {head_yaw: 0, head_roll: 0, head_pitch: -35}}
+    - {ms: 100, pose: {head_yaw: 0, head_roll: 0, head_pitch: -38.8}}
+    - {ms: 100, pose: {head_yaw: 0, head_roll: 0, head_pitch: -45}}
+    - {ms: 60, pose: {head_yaw: 0, head_roll: 0, head_pitch: -45}}
+    - {ms: 100, pose: {head_yaw: 0, head_roll: 0, head_pitch: -38.8}}
+    - {ms: 100, pose: {head_yaw: 0, head_roll: 0, head_pitch: -35}}
+knows: {ms: 1040, runs: 0, clean: 0}

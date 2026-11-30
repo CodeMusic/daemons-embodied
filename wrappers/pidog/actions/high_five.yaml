@@ -1,0 +1,21 @@
+name: HIGH_FIVE
+says: raise a paw for a high five
+origin: given
+uses: [legs, head]
+from: sit
+to: sit
+flows: false
+class: gesture
+finish: true
+takes: []
+does:
+  keyframes:
+    - {ms: 220, pose: {lf_upper: 30, lf_lower: 60, rf_upper: 50, rf_lower: 30, lh_upper: 80, lh_lower: -45, rh_upper: -80, rh_lower: 38}}
+    - {ms: 190, pose: {lf_upper: 30, lf_lower: 60, rf_upper: 70, rf_lower: -50, lh_upper: 80, lh_lower: -45, rh_upper: -80, rh_lower: 38}}
+    - {ms: 500, pose: {lf_upper: 30, lf_lower: 60, rf_upper: 70, rf_lower: -50, lh_upper: 80, lh_lower: -45, rh_upper: -80, rh_lower: 38}}
+    - {ms: 260, pose: {lf_upper: 30, lf_lower: 60, rf_upper: -40, rf_lower: 30, lh_upper: 80, lh_lower: -45, rh_upper: -80, rh_lower: 38, head_yaw: 0, head_roll: 0, head_pitch: -35}}
+    - {ms: 200, pose: {lf_upper: 30, lf_lower: 60, rf_upper: -30, rf_lower: -40, lh_upper: 80, lh_lower: -45, rh_upper: -80, rh_lower: 45}}
+    - {ms: 200, pose: {lf_upper: 30, lf_lower: 60, rf_upper: -30, rf_lower: -50, lh_upper: 80, lh_lower: -45, rh_upper: -80, rh_lower: 45}}
+    - {ms: 200, pose: {lf_upper: 30, lf_lower: 60, rf_upper: -30, rf_lower: -58, lh_upper: 80, lh_lower: -45, rh_upper: -80, rh_lower: 45}}
+    - {ms: 200, pose: {lf_upper: 30, lf_lower: 60, rf_upper: -30, rf_lower: -60, lh_upper: 80, lh_lower: -45, rh_upper: -80, rh_lower: 45}}
+knows: {ms: 1970, runs: 0, clean: 0}

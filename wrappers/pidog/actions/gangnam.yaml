@@ -1,0 +1,23 @@
+name: GANGNAM
+also: [GANGNAM_STYLE]
+says: dance, one paw up and then the other
+origin: given
+uses: [legs]
+from: sit
+to: sit
+flows: false
+class: gesture
+finish: true
+takes: []
+does:
+  keyframes:
+    - {ms: 190, pose: {lf_upper: 30, lf_lower: 60, rf_upper: 50, rf_lower: -60, lh_upper: 80, lh_lower: -45, rh_upper: -80, rh_lower: 45}}
+    - {ms: 260, pose: {lf_upper: 30, lf_lower: 60, rf_upper: -30, rf_lower: 50, lh_upper: 80, lh_lower: -45, rh_upper: -80, rh_lower: 45}}
+    - {ms: 260, pose: {lf_upper: 30, lf_lower: 60, rf_upper: 50, rf_lower: -60, lh_upper: 80, lh_lower: -45, rh_upper: -80, rh_lower: 45}}
+    - {ms: 260, pose: {lf_upper: 30, lf_lower: 60, rf_upper: -30, rf_lower: 50, lh_upper: 80, lh_lower: -45, rh_upper: -80, rh_lower: 45}}
+    - {ms: 260, pose: {lf_upper: 30, lf_lower: 60, rf_upper: 50, rf_lower: -60, lh_upper: 80, lh_lower: -45, rh_upper: -80, rh_lower: 45}}
+    - {ms: 260, pose: {lf_upper: 30, lf_lower: 60, rf_upper: -30, rf_lower: 50, lh_upper: 80, lh_lower: -45, rh_upper: -80, rh_lower: 45}}
+    - {ms: 260, pose: {lf_upper: 30, lf_lower: 60, rf_upper: 50, rf_lower: -60, lh_upper: 80, lh_lower: -45, rh_upper: -80, rh_lower: 45}}
+    - {ms: 260, pose: {lf_upper: 30, lf_lower: 60, rf_upper: -30, rf_lower: 50, lh_upper: 80, lh_lower: -45, rh_upper: -80, rh_lower: 45}}
+    - {ms: 260, pose: {lf_upper: 30, lf_lower: 60, rf_upper: -30, rf_lower: -60, lh_upper: 80, lh_lower: -45, rh_upper: -80, rh_lower: 45}}
+knows: {ms: 2270, runs: 0, clean: 0}

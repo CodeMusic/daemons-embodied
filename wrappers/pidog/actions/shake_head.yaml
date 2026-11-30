@@ -1,0 +1,16 @@
+name: SHAKE_HEAD
+says: shake its head no
+origin: given
+uses: [head]
+from: any
+to: same
+flows: true
+class: gesture
+finish: false
+takes: []
+does:
+  keyframes:
+    - {ms: 140, pose: {head_yaw: 40, head_roll: 8.9, head_pitch: -11.1}}
+    - {ms: 270, pose: {head_yaw: -40, head_roll: -8.9, head_pitch: -11.1}}
+    - {ms: 140, pose: {head_yaw: 0, head_roll: 0, head_pitch: -20}}
+knows: {ms: 550, runs: 0, clean: 0}

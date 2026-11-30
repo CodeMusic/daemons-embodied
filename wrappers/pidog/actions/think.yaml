@@ -1,0 +1,14 @@
+name: THINK
+says: tilt its head up and to one side, thinking
+origin: given
+uses: [head]
+from: any
+to: same
+flows: true
+class: gesture
+finish: false
+takes: []
+does:
+  keyframes:
+    - {ms: 200, pose: {head_yaw: 20, head_roll: -15, head_pitch: 15}}
+knows: {ms: 200, runs: 0, clean: 0}

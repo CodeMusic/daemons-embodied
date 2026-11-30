@@ -1,0 +1,17 @@
+# RoverByteOS sends its hind legs to 100 and -100; the servo stops at 90, so 90 is written here.
+name: BOTTLE_FLIP
+says: flip an imaginary bottle
+origin: given
+uses: [legs]
+from: sit
+to: sit
+flows: false
+class: gesture
+finish: true
+takes: []
+does:
+  keyframes:
+    - {ms: 260, pose: {lf_upper: 30, lf_lower: 60, rf_upper: 50, rf_lower: 50, lh_upper: 60, lh_lower: -20, rh_upper: -60, rh_lower: 20}}
+    - {ms: 240, pose: {lf_upper: 30, lf_lower: 60, rf_upper: -50, rf_lower: -50, lh_upper: 90, lh_lower: -70, rh_upper: -90, rh_lower: 70}}
+    - {ms: 200, pose: {lf_upper: 30, lf_lower: 60, rf_upper: -30, rf_lower: -60, lh_upper: 80, lh_lower: -45, rh_upper: -80, rh_lower: 45}}
+knows: {ms: 700, runs: 0, clean: 0}

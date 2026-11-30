@@ -1,0 +1,96 @@
+name: DOZE_OFF
+says: doze off where it lies
+origin: given
+uses: [legs]
+from: lie
+to: lie
+flows: false
+class: gesture
+finish: true
+takes: []
+does:
+  keyframes:
+    - {ms: 50, pose: {lf_upper: 45, lf_lower: -30, rf_upper: -45, rf_lower: 30, lh_upper: 45, lh_lower: -45, rh_upper: -45, rh_lower: 45}}
+    - {ms: 30, pose: {lf_upper: 45, lf_lower: -30, rf_upper: -45, rf_lower: 30, lh_upper: 45, lh_lower: -45, rh_upper: -45, rh_lower: 45}}
+    - {ms: 50, pose: {lf_upper: 45, lf_lower: -29, rf_upper: -45, rf_lower: 29, lh_upper: 45, lh_lower: -44, rh_upper: -45, rh_lower: 44}}
+    - {ms: 30, pose: {lf_upper: 45, lf_lower: -29, rf_upper: -45, rf_lower: 29, lh_upper: 45, lh_lower: -44, rh_upper: -45, rh_lower: 44}}
+    - {ms: 50, pose: {lf_upper: 45, lf_lower: -28, rf_upper: -45, rf_lower: 28, lh_upper: 45, lh_lower: -43, rh_upper: -45, rh_lower: 43}}
+    - {ms: 30, pose: {lf_upper: 45, lf_lower: -28, rf_upper: -45, rf_lower: 28, lh_upper: 45, lh_lower: -43, rh_upper: -45, rh_lower: 43}}
+    - {ms: 50, pose: {lf_upper: 45, lf_lower: -27, rf_upper: -45, rf_lower: 27, lh_upper: 45, lh_lower: -42, rh_upper: -45, rh_lower: 42}}
+    - {ms: 30, pose: {lf_upper: 45, lf_lower: -27, rf_upper: -45, rf_lower: 27, lh_upper: 45, lh_lower: -42, rh_upper: -45, rh_lower: 42}}
+    - {ms: 50, pose: {lf_upper: 45, lf_lower: -26, rf_upper: -45, rf_lower: 26, lh_upper: 45, lh_lower: -41, rh_upper: -45, rh_lower: 41}}
+    - {ms: 30, pose: {lf_upper: 45, lf_lower: -26, rf_upper: -45, rf_lower: 26, lh_upper: 45, lh_lower: -41, rh_upper: -45, rh_lower: 41}}
+    - {ms: 50, pose: {lf_upper: 45, lf_lower: -25, rf_upper: -45, rf_lower: 25, lh_upper: 45, lh_lower: -40, rh_upper: -45, rh_lower: 40}}
+    - {ms: 30, pose: {lf_upper: 45, lf_lower: -25, rf_upper: -45, rf_lower: 25, lh_upper: 45, lh_lower: -40, rh_upper: -45, rh_lower: 40}}
+    - {ms: 50, pose: {lf_upper: 45, lf_lower: -24, rf_upper: -45, rf_lower: 24, lh_upper: 45, lh_lower: -39, rh_upper: -45, rh_lower: 39}}
+    - {ms: 30, pose: {lf_upper: 45, lf_lower: -24, rf_upper: -45, rf_lower: 24, lh_upper: 45, lh_lower: -39, rh_upper: -45, rh_lower: 39}}
+    - {ms: 50, pose: {lf_upper: 45, lf_lower: -23, rf_upper: -45, rf_lower: 23, lh_upper: 45, lh_lower: -38, rh_upper: -45, rh_lower: 38}}
+    - {ms: 30, pose: {lf_upper: 45, lf_lower: -23, rf_upper: -45, rf_lower: 23, lh_upper: 45, lh_lower: -38, rh_upper: -45, rh_lower: 38}}
+    - {ms: 50, pose: {lf_upper: 45, lf_lower: -22, rf_upper: -45, rf_lower: 22, lh_upper: 45, lh_lower: -37, rh_upper: -45, rh_lower: 37}}
+    - {ms: 30, pose: {lf_upper: 45, lf_lower: -22, rf_upper: -45, rf_lower: 22, lh_upper: 45, lh_lower: -37, rh_upper: -45, rh_lower: 37}}
+    - {ms: 50, pose: {lf_upper: 45, lf_lower: -21, rf_upper: -45, rf_lower: 21, lh_upper: 45, lh_lower: -36, rh_upper: -45, rh_lower: 36}}
+    - {ms: 30, pose: {lf_upper: 45, lf_lower: -21, rf_upper: -45, rf_lower: 21, lh_upper: 45, lh_lower: -36, rh_upper: -45, rh_lower: 36}}
+    - {ms: 50, pose: {lf_upper: 45, lf_lower: -20, rf_upper: -45, rf_lower: 20, lh_upper: 45, lh_lower: -35, rh_upper: -45, rh_lower: 35}}
+    - {ms: 30, pose: {lf_upper: 45, lf_lower: -20, rf_upper: -45, rf_lower: 20, lh_upper: 45, lh_lower: -35, rh_upper: -45, rh_lower: 35}}
+    - {ms: 50, pose: {lf_upper: 45, lf_lower: -19, rf_upper: -45, rf_lower: 19, lh_upper: 45, lh_lower: -34, rh_upper: -45, rh_lower: 34}}
+    - {ms: 30, pose: {lf_upper: 45, lf_lower: -19, rf_upper: -45, rf_lower: 19, lh_upper: 45, lh_lower: -34, rh_upper: -45, rh_lower: 34}}
+    - {ms: 50, pose: {lf_upper: 45, lf_lower: -18, rf_upper: -45, rf_lower: 18, lh_upper: 45, lh_lower: -33, rh_upper: -45, rh_lower: 33}}
+    - {ms: 30, pose: {lf_upper: 45, lf_lower: -18, rf_upper: -45, rf_lower: 18, lh_upper: 45, lh_lower: -33, rh_upper: -45, rh_lower: 33}}
+    - {ms: 50, pose: {lf_upper: 45, lf_lower: -17, rf_upper: -45, rf_lower: 17, lh_upper: 45, lh_lower: -32, rh_upper: -45, rh_lower: 32}}
+    - {ms: 30, pose: {lf_upper: 45, lf_lower: -17, rf_upper: -45, rf_lower: 17, lh_upper: 45, lh_lower: -32, rh_upper: -45, rh_lower: 32}}
+    - {ms: 50, pose: {lf_upper: 45, lf_lower: -16, rf_upper: -45, rf_lower: 16, lh_upper: 45, lh_lower: -31, rh_upper: -45, rh_lower: 31}}
+    - {ms: 30, pose: {lf_upper: 45, lf_lower: -16, rf_upper: -45, rf_lower: 16, lh_upper: 45, lh_lower: -31, rh_upper: -45, rh_lower: 31}}
+    - {ms: 50, pose: {lf_upper: 45, lf_lower: -15, rf_upper: -45, rf_lower: 15, lh_upper: 45, lh_lower: -30, rh_upper: -45, rh_lower: 30}}
+    - {ms: 30, pose: {lf_upper: 45, lf_lower: -15, rf_upper: -45, rf_lower: 15, lh_upper: 45, lh_lower: -30, rh_upper: -45, rh_lower: 30}}
+    - {ms: 50, pose: {lf_upper: 45, lf_lower: -14, rf_upper: -45, rf_lower: 14, lh_upper: 45, lh_lower: -29, rh_upper: -45, rh_lower: 29}}
+    - {ms: 30, pose: {lf_upper: 45, lf_lower: -14, rf_upper: -45, rf_lower: 14, lh_upper: 45, lh_lower: -29, rh_upper: -45, rh_lower: 29}}
+    - {ms: 50, pose: {lf_upper: 45, lf_lower: -13, rf_upper: -45, rf_lower: 13, lh_upper: 45, lh_lower: -28, rh_upper: -45, rh_lower: 28}}
+    - {ms: 30, pose: {lf_upper: 45, lf_lower: -13, rf_upper: -45, rf_lower: 13, lh_upper: 45, lh_lower: -28, rh_upper: -45, rh_lower: 28}}
+    - {ms: 50, pose: {lf_upper: 45, lf_lower: -12, rf_upper: -45, rf_lower: 12, lh_upper: 45, lh_lower: -27, rh_upper: -45, rh_lower: 27}}
+    - {ms: 30, pose: {lf_upper: 45, lf_lower: -12, rf_upper: -45, rf_lower: 12, lh_upper: 45, lh_lower: -27, rh_upper: -45, rh_lower: 27}}
+    - {ms: 50, pose: {lf_upper: 45, lf_lower: -11, rf_upper: -45, rf_lower: 11, lh_upper: 45, lh_lower: -26, rh_upper: -45, rh_lower: 26}}
+    - {ms: 30, pose: {lf_upper: 45, lf_lower: -11, rf_upper: -45, rf_lower: 11, lh_upper: 45, lh_lower: -26, rh_upper: -45, rh_lower: 26}}
+    - {ms: 50, pose: {lf_upper: 45, lf_lower: -10, rf_upper: -45, rf_lower: 10, lh_upper: 45, lh_lower: -25, rh_upper: -45, rh_lower: 25}}
+    - {ms: 230, pose: {lf_upper: 45, lf_lower: -10, rf_upper: -45, rf_lower: 10, lh_upper: 45, lh_lower: -25, rh_upper: -45, rh_lower: 25}}
+    - {ms: 50, pose: {lf_upper: 45, lf_lower: -11, rf_upper: -45, rf_lower: 11, lh_upper: 45, lh_lower: -26, rh_upper: -45, rh_lower: 26}}
+    - {ms: 30, pose: {lf_upper: 45, lf_lower: -11, rf_upper: -45, rf_lower: 11, lh_upper: 45, lh_lower: -26, rh_upper: -45, rh_lower: 26}}
+    - {ms: 50, pose: {lf_upper: 45, lf_lower: -12, rf_upper: -45, rf_lower: 12, lh_upper: 45, lh_lower: -27, rh_upper: -45, rh_lower: 27}}
+    - {ms: 30, pose: {lf_upper: 45, lf_lower: -12, rf_upper: -45, rf_lower: 12, lh_upper: 45, lh_lower: -27, rh_upper: -45, rh_lower: 27}}
+    - {ms: 50, pose: {lf_upper: 45, lf_lower: -13, rf_upper: -45, rf_lower: 13, lh_upper: 45, lh_lower: -28, rh_upper: -45, rh_lower: 28}}
+    - {ms: 30, pose: {lf_upper: 45, lf_lower: -13, rf_upper: -45, rf_lower: 13, lh_upper: 45, lh_lower: -28, rh_upper: -45, rh_lower: 28}}
+    - {ms: 50, pose: {lf_upper: 45, lf_lower: -14, rf_upper: -45, rf_lower: 14, lh_upper: 45, lh_lower: -29, rh_upper: -45, rh_lower: 29}}
+    - {ms: 30, pose: {lf_upper: 45, lf_lower: -14, rf_upper: -45, rf_lower: 14, lh_upper: 45, lh_lower: -29, rh_upper: -45, rh_lower: 29}}
+    - {ms: 50, pose: {lf_upper: 45, lf_lower: -15, rf_upper: -45, rf_lower: 15, lh_upper: 45, lh_lower: -30, rh_upper: -45, rh_lower: 30}}
+    - {ms: 30, pose: {lf_upper: 45, lf_lower: -15, rf_upper: -45, rf_lower: 15, lh_upper: 45, lh_lower: -30, rh_upper: -45, rh_lower: 30}}
+    - {ms: 50, pose: {lf_upper: 45, lf_lower: -16, rf_upper: -45, rf_lower: 16, lh_upper: 45, lh_lower: -31, rh_upper: -45, rh_lower: 31}}
+    - {ms: 30, pose: {lf_upper: 45, lf_lower: -16, rf_upper: -45, rf_lower: 16, lh_upper: 45, lh_lower: -31, rh_upper: -45, rh_lower: 31}}
+    - {ms: 50, pose: {lf_upper: 45, lf_lower: -17, rf_upper: -45, rf_lower: 17, lh_upper: 45, lh_lower: -32, rh_upper: -45, rh_lower: 32}}
+    - {ms: 30, pose: {lf_upper: 45, lf_lower: -17, rf_upper: -45, rf_lower: 17, lh_upper: 45, lh_lower: -32, rh_upper: -45, rh_lower: 32}}
+    - {ms: 50, pose: {lf_upper: 45, lf_lower: -18, rf_upper: -45, rf_lower: 18, lh_upper: 45, lh_lower: -33, rh_upper: -45, rh_lower: 33}}
+    - {ms: 30, pose: {lf_upper: 45, lf_lower: -18, rf_upper: -45, rf_lower: 18, lh_upper: 45, lh_lower: -33, rh_upper: -45, rh_lower: 33}}
+    - {ms: 50, pose: {lf_upper: 45, lf_lower: -19, rf_upper: -45, rf_lower: 19, lh_upper: 45, lh_lower: -34, rh_upper: -45, rh_lower: 34}}
+    - {ms: 30, pose: {lf_upper: 45, lf_lower: -19, rf_upper: -45, rf_lower: 19, lh_upper: 45, lh_lower: -34, rh_upper: -45, rh_lower: 34}}
+    - {ms: 50, pose: {lf_upper: 45, lf_lower: -20, rf_upper: -45, rf_lower: 20, lh_upper: 45, lh_lower: -35, rh_upper: -45, rh_lower: 35}}
+    - {ms: 30, pose: {lf_upper: 45, lf_lower: -20, rf_upper: -45, rf_lower: 20, lh_upper: 45, lh_lower: -35, rh_upper: -45, rh_lower: 35}}
+    - {ms: 50, pose: {lf_upper: 45, lf_lower: -21, rf_upper: -45, rf_lower: 21, lh_upper: 45, lh_lower: -36, rh_upper: -45, rh_lower: 36}}
+    - {ms: 30, pose: {lf_upper: 45, lf_lower: -21, rf_upper: -45, rf_lower: 21, lh_upper: 45, lh_lower: -36, rh_upper: -45, rh_lower: 36}}
+    - {ms: 50, pose: {lf_upper: 45, lf_lower: -22, rf_upper: -45, rf_lower: 22, lh_upper: 45, lh_lower: -37, rh_upper: -45, rh_lower: 37}}
+    - {ms: 30, pose: {lf_upper: 45, lf_lower: -22, rf_upper: -45, rf_lower: 22, lh_upper: 45, lh_lower: -37, rh_upper: -45, rh_lower: 37}}
+    - {ms: 50, pose: {lf_upper: 45, lf_lower: -23, rf_upper: -45, rf_lower: 23, lh_upper: 45, lh_lower: -38, rh_upper: -45, rh_lower: 38}}
+    - {ms: 30, pose: {lf_upper: 45, lf_lower: -23, rf_upper: -45, rf_lower: 23, lh_upper: 45, lh_lower: -38, rh_upper: -45, rh_lower: 38}}
+    - {ms: 50, pose: {lf_upper: 45, lf_lower: -24, rf_upper: -45, rf_lower: 24, lh_upper: 45, lh_lower: -39, rh_upper: -45, rh_lower: 39}}
+    - {ms: 30, pose: {lf_upper: 45, lf_lower: -24, rf_upper: -45, rf_lower: 24, lh_upper: 45, lh_lower: -39, rh_upper: -45, rh_lower: 39}}
+    - {ms: 50, pose: {lf_upper: 45, lf_lower: -25, rf_upper: -45, rf_lower: 25, lh_upper: 45, lh_lower: -40, rh_upper: -45, rh_lower: 40}}
+    - {ms: 30, pose: {lf_upper: 45, lf_lower: -25, rf_upper: -45, rf_lower: 25, lh_upper: 45, lh_lower: -40, rh_upper: -45, rh_lower: 40}}
+    - {ms: 50, pose: {lf_upper: 45, lf_lower: -26, rf_upper: -45, rf_lower: 26, lh_upper: 45, lh_lower: -41, rh_upper: -45, rh_lower: 41}}
+    - {ms: 30, pose: {lf_upper: 45, lf_lower: -26, rf_upper: -45, rf_lower: 26, lh_upper: 45, lh_lower: -41, rh_upper: -45, rh_lower: 41}}
+    - {ms: 50, pose: {lf_upper: 45, lf_lower: -27, rf_upper: -45, rf_lower: 27, lh_upper: 45, lh_lower: -42, rh_upper: -45, rh_lower: 42}}
+    - {ms: 30, pose: {lf_upper: 45, lf_lower: -27, rf_upper: -45, rf_lower: 27, lh_upper: 45, lh_lower: -42, rh_upper: -45, rh_lower: 42}}
+    - {ms: 50, pose: {lf_upper: 45, lf_lower: -28, rf_upper: -45, rf_lower: 28, lh_upper: 45, lh_lower: -43, rh_upper: -45, rh_lower: 43}}
+    - {ms: 30, pose: {lf_upper: 45, lf_lower: -28, rf_upper: -45, rf_lower: 28, lh_upper: 45, lh_lower: -43, rh_upper: -45, rh_lower: 43}}
+    - {ms: 50, pose: {lf_upper: 45, lf_lower: -29, rf_upper: -45, rf_lower: 29, lh_upper: 45, lh_lower: -44, rh_upper: -45, rh_lower: 44}}
+    - {ms: 30, pose: {lf_upper: 45, lf_lower: -29, rf_upper: -45, rf_lower: 29, lh_upper: 45, lh_lower: -44, rh_upper: -45, rh_lower: 44}}
+    - {ms: 50, pose: {lf_upper: 45, lf_lower: -30, rf_upper: -45, rf_lower: 30, lh_upper: 45, lh_lower: -45, rh_upper: -45, rh_lower: 45}}
+    - {ms: 190, pose: {lf_upper: 45, lf_lower: -30, rf_upper: -45, rf_lower: 30, lh_upper: 45, lh_lower: -45, rh_upper: -45, rh_lower: 45}}
+    - {ms: 500, pose: {lf_upper: 45, lf_lower: -45, rf_upper: -45, rf_lower: 45, lh_upper: 45, lh_lower: -45, rh_upper: -45, rh_lower: 45}}
+knows: {ms: 4140, runs: 0, clean: 0}

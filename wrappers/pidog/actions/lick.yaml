@@ -1,0 +1,25 @@
+# The library's lick_hand also raises a paw to its mouth; on the head's channel it is this part alone.
+name: LICK
+also: [LICK_HAND]
+says: lick
+origin: given
+uses: [head]
+from: any
+to: same
+flows: true
+class: gesture
+finish: false
+takes: []
+does:
+  keyframes:
+    - {ms: 300, pose: {head_yaw: 0, head_roll: 0, head_pitch: -40}}
+    - {ms: 300, pose: {head_yaw: -22, head_roll: -28.4, head_pitch: -39.6}}
+    - {ms: 300, pose: {head_yaw: -22, head_roll: -25.9, head_pitch: -32.1}}
+    - {ms: 200, pose: {head_yaw: -22, head_roll: -28.4, head_pitch: -39.6}}
+    - {ms: 200, pose: {head_yaw: -22, head_roll: -25.9, head_pitch: -32.1}}
+    - {ms: 200, pose: {head_yaw: -22, head_roll: -28.4, head_pitch: -39.6}}
+    - {ms: 200, pose: {head_yaw: -22, head_roll: -25.9, head_pitch: -32.1}}
+    - {ms: 200, pose: {head_yaw: -22, head_roll: -28.4, head_pitch: -39.6}}
+    - {ms: 200, pose: {head_yaw: -22, head_roll: -25.9, head_pitch: -32.1}}
+    - {ms: 200, pose: {head_yaw: 0, head_roll: 0, head_pitch: -35}}
+knows: {ms: 2300, runs: 0, clean: 0}

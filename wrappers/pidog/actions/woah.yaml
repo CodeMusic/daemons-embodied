@@ -1,0 +1,16 @@
+name: WOAH
+says: throw its paws up, woah
+origin: given
+uses: [legs, head]
+from: sit
+to: sit
+flows: false
+class: gesture
+finish: true
+takes: []
+does:
+  keyframes:
+    - {ms: 300, pose: {lf_upper: 30, lf_lower: 60, rf_upper: 50, rf_lower: 50, lh_upper: 60, lh_lower: -20, rh_upper: -60, rh_lower: 20, head_yaw: 0, head_roll: 0, head_pitch: -45}}
+    - {ms: 1000, pose: {lf_upper: 30, lf_lower: 60, rf_upper: 50, rf_lower: 50, lh_upper: 60, lh_lower: -20, rh_upper: -60, rh_lower: 20, head_yaw: 0, head_roll: 0, head_pitch: -45}}
+    - {ms: 260, pose: {lf_upper: 30, lf_lower: 60, rf_upper: -30, rf_lower: -60, lh_upper: 80, lh_lower: -45, rh_upper: -80, rh_lower: 45, head_yaw: 0, head_roll: 0, head_pitch: -35}}
+knows: {ms: 1560, runs: 0, clean: 0}

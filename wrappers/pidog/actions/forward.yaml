@@ -1,0 +1,12 @@
+name: FORWARD
+says: walk forward one stride
+origin: given
+uses: [legs]
+from: stand
+to: stand
+flows: false
+class: travel
+finish: false
+takes: []
+does: {native: forward}
+knows: {ms: 1920, runs: 0, clean: 0}

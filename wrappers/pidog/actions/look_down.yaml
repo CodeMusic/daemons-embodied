@@ -1,0 +1,15 @@
+name: LOOK_DOWN
+also: [HEAD_DOWN]
+says: look down
+origin: given
+uses: [head]
+from: any
+to: same
+flows: true
+class: gesture
+finish: false
+takes: []
+does:
+  keyframes:
+    - {ms: 200, pose: {head_yaw: 0, head_roll: 0, head_pitch: -35}}
+knows: {ms: 200, runs: 0, clean: 0}

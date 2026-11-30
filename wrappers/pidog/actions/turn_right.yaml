@@ -1,0 +1,12 @@
+name: TURN_RIGHT
+says: turn to the right as it walks
+origin: given
+uses: [legs]
+from: stand
+to: stand
+flows: false
+class: travel
+finish: false
+takes: []
+does: {native: turn_right}
+knows: {ms: 1850, runs: 0, clean: 0}

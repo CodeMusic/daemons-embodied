@@ -1,0 +1,17 @@
+# The library's own push-up ends in its second frame, which is no posture; this one stands up after it.
+name: PUSH_UP
+says: do a push-up
+origin: given
+uses: [legs, head]
+from: any
+to: stand
+flows: false
+class: gesture
+finish: true
+takes: []
+does:
+  keyframes:
+    - {ms: 360, pose: {lf_upper: 90, lf_lower: -30, rf_upper: -90, rf_lower: 30, lh_upper: 80, lh_lower: 70, rh_upper: -80, rh_lower: -70, head_yaw: 0, head_roll: 0, head_pitch: -45}}
+    - {ms: 300, pose: {lf_upper: 45, lf_lower: 35, rf_upper: -45, rf_lower: -35, lh_upper: 80, lh_lower: 70, rh_upper: -80, rh_lower: -70, head_yaw: 0, head_roll: 0, head_pitch: -40}}
+    - {ms: 500, pose: {lf_upper: 40.6, lf_lower: 15.5, rf_upper: -40.6, rf_lower: -15.5, lh_upper: 60.3, lh_lower: 5.3, rh_upper: -60.3, rh_lower: -5.3}}
+knows: {ms: 1160, runs: 0, clean: 0}

@@ -1,0 +1,12 @@
+name: BACKWARD
+says: walk backward one stride
+origin: given
+uses: [legs]
+from: stand
+to: stand
+flows: false
+class: travel
+finish: false
+takes: []
+does: {native: backward}
+knows: {ms: 2100, runs: 0, clean: 0}

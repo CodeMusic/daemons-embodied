@@ -1,0 +1,16 @@
+name: DAB
+says: dab, one paw up and its head tucked to the side
+origin: given
+uses: [legs, head]
+from: sit
+to: sit
+flows: false
+class: gesture
+finish: true
+takes: []
+does:
+  keyframes:
+    - {ms: 240, pose: {lf_upper: 30, lf_lower: 60, rf_upper: 70, rf_lower: -60, lh_upper: 80, lh_lower: -45, rh_upper: -80, rh_lower: 45, head_yaw: -30, head_roll: -15, head_pitch: -30}}
+    - {ms: 1000, pose: {lf_upper: 30, lf_lower: 60, rf_upper: 70, rf_lower: -60, lh_upper: 80, lh_lower: -45, rh_upper: -80, rh_lower: 45, head_yaw: -30, head_roll: -15, head_pitch: -30}}
+    - {ms: 240, pose: {lf_upper: 30, lf_lower: 60, rf_upper: -30, rf_lower: -60, lh_upper: 80, lh_lower: -45, rh_upper: -80, rh_lower: 45, head_yaw: 0, head_roll: 0, head_pitch: -35}}
+knows: {ms: 1480, runs: 0, clean: 0}

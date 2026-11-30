@@ -1,0 +1,19 @@
+name: TILT_HEAD
+also: [TILTING_HEAD]
+says: tilt its head one way and then the other, puzzled
+origin: given
+uses: [head]
+from: any
+to: same
+flows: true
+class: gesture
+finish: false
+takes: []
+does:
+  keyframes:
+    - {ms: 500, pose: {head_yaw: 0, head_roll: -22, head_pitch: 20}}
+    - {ms: 190, pose: {head_yaw: 0, head_roll: -22, head_pitch: 20}}
+    - {ms: 500, pose: {head_yaw: 0, head_roll: 22, head_pitch: 20}}
+    - {ms: 190, pose: {head_yaw: 0, head_roll: 22, head_pitch: 20}}
+    - {ms: 500, pose: {head_yaw: 0, head_roll: 0, head_pitch: 0}}
+knows: {ms: 1880, runs: 0, clean: 0}

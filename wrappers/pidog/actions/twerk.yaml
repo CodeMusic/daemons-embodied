@@ -1,0 +1,24 @@
+name: TWERK
+says: raise its rear and shake it
+origin: given
+uses: [legs, head]
+from: any
+to: sit
+flows: false
+class: gesture
+finish: true
+takes: []
+does:
+  keyframes:
+    - {ms: 250, pose: {lf_upper: 30, lf_lower: 60, rf_upper: -30, rf_lower: -60, lh_upper: 80, lh_lower: -45, rh_upper: -80, rh_lower: 45}}
+    - {ms: 500, pose: {lf_upper: 30, lf_lower: 60, rf_upper: -30, rf_lower: -60, lh_upper: 80, lh_lower: -45, rh_upper: -80, rh_lower: 45}}
+    - {ms: 400, pose: {lf_upper: 30, lf_lower: 60, rf_upper: -30, rf_lower: -60, lh_upper: 40, lh_lower: 0, rh_upper: -40, rh_lower: 0}}
+    - {ms: 30, pose: {lf_upper: 30, lf_lower: 60, rf_upper: -30, rf_lower: -60, lh_upper: 30, lh_lower: 0, rh_upper: -30, rh_lower: 0}}
+    - {ms: 50, pose: {lf_upper: 30, lf_lower: 60, rf_upper: -30, rf_lower: -60, lh_upper: 50, lh_lower: 0, rh_upper: -50, rh_lower: 0}}
+    - {ms: 50, pose: {lf_upper: 30, lf_lower: 60, rf_upper: -30, rf_lower: -60, lh_upper: 30, lh_lower: 0, rh_upper: -30, rh_lower: 0}}
+    - {ms: 50, pose: {lf_upper: 30, lf_lower: 60, rf_upper: -30, rf_lower: -60, lh_upper: 50, lh_lower: 0, rh_upper: -50, rh_lower: 0}}
+    - {ms: 50, pose: {lf_upper: 30, lf_lower: 60, rf_upper: -30, rf_lower: -60, lh_upper: 30, lh_lower: 0, rh_upper: -30, rh_lower: 0}}
+    - {ms: 50, pose: {lf_upper: 30, lf_lower: 60, rf_upper: -30, rf_lower: -60, lh_upper: 50, lh_lower: 0, rh_upper: -50, rh_lower: 0}}
+    - {ms: 200, pose: {lf_upper: 30, lf_lower: 60, rf_upper: -30, rf_lower: -60, lh_upper: 40, lh_lower: 0, rh_upper: -40, rh_lower: 0}}
+    - {ms: 400, pose: {lf_upper: 30, lf_lower: 60, rf_upper: -30, rf_lower: -60, lh_upper: 80, lh_lower: -45, rh_upper: -80, rh_lower: 45, head_yaw: 0, head_roll: 0, head_pitch: -35}}
+knows: {ms: 2030, runs: 0, clean: 0}

@@ -1,0 +1,33 @@
+name: FLUSTER
+says: shake its head quickly, flustered
+origin: given
+uses: [head]
+from: any
+to: same
+flows: true
+class: gesture
+finish: false
+takes: []
+does:
+  keyframes:
+    - {ms: 40, pose: {head_yaw: -10, head_roll: 0, head_pitch: 0}}
+    - {ms: 40, pose: {head_yaw: 0, head_roll: 0, head_pitch: 0}}
+    - {ms: 40, pose: {head_yaw: 10, head_roll: 0, head_pitch: 0}}
+    - {ms: 40, pose: {head_yaw: 0, head_roll: 0, head_pitch: 0}}
+    - {ms: 40, pose: {head_yaw: -10, head_roll: 0, head_pitch: 0}}
+    - {ms: 40, pose: {head_yaw: 0, head_roll: 0, head_pitch: 0}}
+    - {ms: 40, pose: {head_yaw: 10, head_roll: 0, head_pitch: 0}}
+    - {ms: 40, pose: {head_yaw: 0, head_roll: 0, head_pitch: 0}}
+    - {ms: 40, pose: {head_yaw: -10, head_roll: 0, head_pitch: 0}}
+    - {ms: 40, pose: {head_yaw: 0, head_roll: 0, head_pitch: 0}}
+    - {ms: 40, pose: {head_yaw: 10, head_roll: 0, head_pitch: 0}}
+    - {ms: 40, pose: {head_yaw: 0, head_roll: 0, head_pitch: 0}}
+    - {ms: 40, pose: {head_yaw: -10, head_roll: 0, head_pitch: 0}}
+    - {ms: 40, pose: {head_yaw: 0, head_roll: 0, head_pitch: 0}}
+    - {ms: 40, pose: {head_yaw: 10, head_roll: 0, head_pitch: 0}}
+    - {ms: 40, pose: {head_yaw: 0, head_roll: 0, head_pitch: 0}}
+    - {ms: 40, pose: {head_yaw: -10, head_roll: 0, head_pitch: 0}}
+    - {ms: 40, pose: {head_yaw: 0, head_roll: 0, head_pitch: 0}}
+    - {ms: 40, pose: {head_yaw: 10, head_roll: 0, head_pitch: 0}}
+    - {ms: 40, pose: {head_yaw: 0, head_roll: 0, head_pitch: 0}}
+knows: {ms: 800, runs: 0, clean: 0}

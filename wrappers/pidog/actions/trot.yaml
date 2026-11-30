@@ -1,0 +1,12 @@
+name: TROT
+says: trot forward a step
+origin: given
+uses: [legs]
+from: stand
+to: stand
+flows: false
+class: travel
+finish: false
+takes: []
+does: {native: trot}
+knows: {ms: 730, runs: 0, clean: 0}

@@ -1,0 +1,23 @@
+# The library picks one of three patterns at random each time; this is its first, twice.
+name: FEET_SHAKE
+says: shake its front feet
+origin: given
+uses: [legs, head]
+from: sit
+to: sit
+flows: false
+class: gesture
+finish: true
+takes: []
+does:
+  keyframes:
+    - {ms: 550, pose: {lf_upper: 40, lf_lower: 35, rf_upper: -30, rf_lower: -60, lh_upper: 80, lh_lower: -45, rh_upper: -80, rh_lower: 45}}
+    - {ms: 10, pose: {lf_upper: 40, lf_lower: 35, rf_upper: -30, rf_lower: -60, lh_upper: 80, lh_lower: -45, rh_upper: -80, rh_lower: 45}}
+    - {ms: 550, pose: {lf_upper: 30, lf_lower: 60, rf_upper: -40, rf_lower: -35, lh_upper: 80, lh_lower: -45, rh_upper: -80, rh_lower: 45}}
+    - {ms: 10, pose: {lf_upper: 30, lf_lower: 60, rf_upper: -40, rf_lower: -35, lh_upper: 80, lh_lower: -45, rh_upper: -80, rh_lower: 45}}
+    - {ms: 550, pose: {lf_upper: 40, lf_lower: 35, rf_upper: -30, rf_lower: -60, lh_upper: 80, lh_lower: -45, rh_upper: -80, rh_lower: 45}}
+    - {ms: 10, pose: {lf_upper: 40, lf_lower: 35, rf_upper: -30, rf_lower: -60, lh_upper: 80, lh_lower: -45, rh_upper: -80, rh_lower: 45}}
+    - {ms: 550, pose: {lf_upper: 30, lf_lower: 60, rf_upper: -40, rf_lower: -35, lh_upper: 80, lh_lower: -45, rh_upper: -80, rh_lower: 45}}
+    - {ms: 10, pose: {lf_upper: 30, lf_lower: 60, rf_upper: -40, rf_lower: -35, lh_upper: 80, lh_lower: -45, rh_upper: -80, rh_lower: 45}}
+    - {ms: 400, pose: {lf_upper: 30, lf_lower: 60, rf_upper: -30, rf_lower: -60, lh_upper: 80, lh_lower: -45, rh_upper: -80, rh_lower: 45, head_yaw: 0, head_roll: 0, head_pitch: -40}}
+knows: {ms: 2640, runs: 0, clean: 0}

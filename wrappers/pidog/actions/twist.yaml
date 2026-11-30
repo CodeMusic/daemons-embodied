@@ -1,0 +1,21 @@
+name: TWIST
+also: [BODY_TWISTING]
+says: twist its body from side to side, then sit
+origin: given
+uses: [legs, head]
+from: any
+to: sit
+flows: false
+class: gesture
+finish: true
+takes: []
+does:
+  keyframes:
+    - {ms: 500, pose: {lf_upper: -70, lf_lower: 50, rf_upper: 80, rf_lower: -90, lh_upper: 10, lh_lower: 20, rh_upper: 20, rh_lower: -64}}
+    - {ms: 500, pose: {lf_upper: -80, lf_lower: 70, rf_upper: 80, rf_lower: -70, lh_upper: -20, lh_lower: 64, rh_upper: 20, rh_lower: -64}}
+    - {ms: 500, pose: {lf_upper: -80, lf_lower: 90, rf_upper: 70, rf_lower: -50, lh_upper: -20, lh_lower: 64, rh_upper: -10, rh_lower: -20}}
+    - {ms: 500, pose: {lf_upper: -80, lf_lower: 70, rf_upper: 80, rf_lower: -70, lh_upper: -20, lh_lower: 64, rh_upper: 20, rh_lower: -64}}
+    - {ms: 300, pose: {lf_upper: -80, lf_lower: 70, rf_upper: 80, rf_lower: -70, lh_upper: -20, lh_lower: 64, rh_upper: 20, rh_lower: -64}}
+    - {ms: 320, pose: {lf_upper: 40, lf_lower: 35, rf_upper: -40, rf_lower: -35, lh_upper: 60, lh_lower: 5, rh_upper: -60, rh_lower: -5, head_yaw: 0, head_roll: 0, head_pitch: -35}}
+    - {ms: 320, pose: {lf_upper: 30, lf_lower: 60, rf_upper: -30, rf_lower: -60, lh_upper: 80, lh_lower: -45, rh_upper: -80, rh_lower: 45}}
+knows: {ms: 2940, runs: 0, clean: 0}

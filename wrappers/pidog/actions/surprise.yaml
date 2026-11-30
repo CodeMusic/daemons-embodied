@@ -1,0 +1,18 @@
+# The library's surprise also moves the legs; on the head's channel it is this part alone.
+name: SURPRISE
+says: start back, surprised
+origin: given
+uses: [head]
+from: any
+to: same
+flows: true
+class: gesture
+finish: false
+takes: []
+does:
+  keyframes:
+    - {ms: 20, pose: {head_yaw: 0, head_roll: 0, head_pitch: -5}}
+    - {ms: 50, pose: {head_yaw: 0, head_roll: 0, head_pitch: 10}}
+    - {ms: 1000, pose: {head_yaw: 0, head_roll: 0, head_pitch: 10}}
+    - {ms: 200, pose: {head_yaw: 0, head_roll: 0, head_pitch: 0}}
+knows: {ms: 1270, runs: 0, clean: 0}

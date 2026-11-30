@@ -1,0 +1,20 @@
+name: FLOSS
+says: floss, swinging from side to side
+origin: given
+uses: [legs]
+from: sit
+to: sit
+flows: false
+class: gesture
+finish: true
+takes: []
+does:
+  keyframes:
+    - {ms: 30, pose: {lf_upper: 40, lf_lower: 60, rf_upper: -40, rf_lower: -60, lh_upper: 70, lh_lower: -45, rh_upper: -70, rh_lower: 45}}
+    - {ms: 50, pose: {lf_upper: 20, lf_lower: 60, rf_upper: -20, rf_lower: -60, lh_upper: 90, lh_lower: -45, rh_upper: -90, rh_lower: 45}}
+    - {ms: 50, pose: {lf_upper: 40, lf_lower: 60, rf_upper: -40, rf_lower: -60, lh_upper: 70, lh_lower: -45, rh_upper: -70, rh_lower: 45}}
+    - {ms: 50, pose: {lf_upper: 20, lf_lower: 60, rf_upper: -20, rf_lower: -60, lh_upper: 90, lh_lower: -45, rh_upper: -90, rh_lower: 45}}
+    - {ms: 50, pose: {lf_upper: 40, lf_lower: 60, rf_upper: -40, rf_lower: -60, lh_upper: 70, lh_lower: -45, rh_upper: -70, rh_lower: 45}}
+    - {ms: 50, pose: {lf_upper: 20, lf_lower: 60, rf_upper: -20, rf_lower: -60, lh_upper: 90, lh_lower: -45, rh_upper: -90, rh_lower: 45}}
+    - {ms: 200, pose: {lf_upper: 30, lf_lower: 60, rf_upper: -30, rf_lower: -60, lh_upper: 80, lh_lower: -45, rh_upper: -80, rh_lower: 45}}
+knows: {ms: 480, runs: 0, clean: 0}
