@@ -16,7 +16,7 @@
 | `embodied/senses/` | readings into events | to come |
 | `embodied/psychic/` | Bluetooth, Wi-Fi, the body's own door | to come |
 | `embodied/hippocampus/` | events, kept and sent | to come |
-| `turn/` | the daemon's turn, a client of the body program: `ears/`, `thinker/`, `voice/`, `words/`, `performance/` | to come |
+| `turn/` | the daemon's turn, a client of the body program: `ears/`, `thinker/`, `voice/`, `words/`, `performance/`. Only `performance/reader.py` is here: the format's reader, a model's answer as it streams into SAY, DO and MOOD beats (braces, RoverByteOS's old forms, tool calls), and the grammar a small model is held to. It knows no body: it is handed the actions it may name. The rest are to come | B-6 (2026-11-30) |
 | `practice/` | the trial harness; shown, tried, found; the night | to come |
 | `wrappers/_template/` | copy this to add a body: a sheet with every key explained where it stands, two actions, and a driver whose calls wait to be written (its own range check is written already) | B-5 (2026-11-29) |
 | `wrappers/sim/` | a body with no hardware: its sheet, its ten actions, a driver that answers every call, the stick figure and the page it draws itself on (`python3 -m wrappers.sim`) | B-3 (2026-11-25) |
@@ -27,7 +27,7 @@
 
 THE BRAIN's interface is not kept here: it is pinned by tag from a repository of its own (B-35).
 
-**Rules the tests hold** (`tests/test_rules.py`): no `eval` and no shell anywhere in `embodied/`, `wrappers/` or
+**Rules the tests hold** (`tests/test_rules.py`): no `eval` and no shell anywhere in `embodied/`, `turn/`, `wrappers/` or
 `tools/`; YAML is only ever read as data; nothing calls a driver's `command(raw)`; the word is spelled one way; and
 **no code outside `wrappers/` names a kind of body**, in a name of its own or in a string (comments and docstrings
 may). `tests/test_template.py` adds two for every wrapper: its driver loads on a computer without its maker's

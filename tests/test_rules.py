@@ -41,7 +41,7 @@ def test_no_eval_and_no_shell_anywhere():
     shells = {"system", "popen", "spawnl", "spawnv", "execv", "execl", "startfile"}  # as os.something
     banned_modules = {"subprocess", "pty", "commands", "pickle", "marshal", "shelve"}
     found = []
-    for file in code_files("embodied", "wrappers", "tools"):
+    for file in code_files("embodied", "turn", "wrappers", "tools"):
         tree = ast.parse(file.read_text(encoding="utf-8"))
         for name, node in _called_names(tree, dotted=False):
             if name in builtins:
@@ -74,7 +74,7 @@ def test_yaml_is_only_ever_read_as_data():
 def test_command_is_reachable_from_no_action():
     """`command(raw)` is for a developer's own code. Nothing in the repository calls it."""
     found = []
-    for file in code_files("embodied", "wrappers", "tools"):
+    for file in code_files("embodied", "turn", "wrappers", "tools"):
         for name, node in _called_names(ast.parse(file.read_text(encoding="utf-8"))):
             if name == "command":
                 found.append(f"{file.relative_to(ROOT)}:{node.lineno}")
