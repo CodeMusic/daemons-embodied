@@ -48,13 +48,13 @@ import socket
 import statistics
 import threading
 import time
-from collections import deque
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable, Mapping
 
 from embodied import sheet as sheets
 from embodied import wrapper
+from embodied.basal_ganglia.repertoire import quickest
 from embodied.brainstem.fall import Fall, tilt_of
 from embodied.clock import Clock
 from embodied.driver import CALLS, Checked, Status, needs, offers
@@ -338,21 +338,11 @@ def _playable(action: Action) -> bool:
 
 
 def _way(sheet: Sheet, here: str, there: str) -> list[Action] | None:
-    """The fewest of the body's own actions that lead from one posture to another."""
+    """The quickest way, by the body's own actions, from one posture to another: the body program's own walk
+    (embodied/basal_ganglia/repertoire.py), over every action the check may play."""
     if here == there:
         return []
-    seen = {here}
-    queue: deque[tuple[str, list[Action]]] = deque([(here, [])])
-    while queue:
-        at, path = queue.popleft()
-        for action in sheet.actions:
-            if action.ends is None or at not in action.starts or action.ends in seen or not _playable(action):
-                continue
-            if action.ends == there:
-                return path + [action]
-            seen.add(action.ends)
-            queue.append((action.ends, path + [action]))
-    return None
+    return quickest((a for a in sheet.actions if _playable(a)), here, there)
 
 
 def _stop_from_another_thread(body: Any) -> tuple[float | None, BaseException | None]:
