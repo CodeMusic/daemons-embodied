@@ -41,6 +41,7 @@ senses:
   ears:     {kind: sound_bearing, step_deg: 20}                # its three microphones' bearing
   eye:      {kind: sight}                                      # the camera in its nose
   cell:     {kind: cell, full_v: 8.4, low_v: 6.8, empty_v: 6.4}  # two 18650s; the pack cuts off hard at 6.0 V
+  warmth:   {kind: heat, warm_c: 70}                          # its processor's, under the fur (DRAFT until the bench)
 voice:  {speaker: true, microphone: true}
 lights: {kind: strip, count: 11}
 postures:
@@ -50,9 +51,17 @@ postures:
   half_sit:     {lf_upper: 25,   lf_lower: 25,   rf_upper: -25,   rf_lower: -25,  lh_upper: 64,   lh_lower: -45, rh_upper: -64,   rh_lower: 45}
   lie_paws_out: {lf_upper: -60,  lf_lower: 60,   rf_upper: 60,    rf_lower: -60,  lh_upper: 45,   lh_lower: -45, rh_upper: -45,   rh_lower: 45}
   butt_up:      {lf_upper: 30,   lf_lower: 60,   rf_upper: -30,   rf_lower: -60,  lh_upper: 40,   lh_lower: 0,   rh_upper: -40,   rh_lower: 0}
+  flying:       {lf_upper: 45,   lf_lower: -45,  rf_upper: 90,    rf_lower: -80,  lh_upper: 90,   lh_lower: 90,  rh_upper: -90,   rh_lower: -90}
 settle: lie
 limits:
   tilt_deg: 40      # DRAFT until the bench: how far it may lean before it has fallen
   hold_s: 5         # DRAFT: its fur warms its servos, and the bench says how long a pose may be held (B-12)
   rest_ratio: 2.0   # DRAFT: the same
 actions: actions/
+# What it does by itself, with no model (Part 12, "Its reflexes"): RoverByteOS's, written and never switched on.
+# DRAFT. Each still goes through the gate; STOP and the settling after a fall are the brainstem's.
+reflexes:
+  picked_up: [FLY, WAG, WHOOP]   # in the air: legs splayed, a wag, a whoop
+  put_down: [STAND]
+  patted: [NOD, WAG]             # and its lights warm
+  fell: [STAND]                  # level again, it has lain down; then it rises

@@ -325,3 +325,41 @@ def test_a_reading_in_its_kinds_units_passes(body, sense, reading):
 def test_a_reading_in_the_wrong_units_is_caught(body, sense, reading):
     s = sheets.read(body)
     assert sheets.check_reading(s, s.sense(sense), reading) != []
+
+
+# ---------------------------------------------------------------------------------------------- reflexes
+
+
+@pytest.mark.parametrize(
+    "reflexes, says",
+    [
+        ({"sneezed": ["RAISE"]}, "'sneezed' is not one of picked_up, put_down, patted, fell"),
+        ({"patted": ["FLY"]}, "'patted' names 'FLY', which is not one of its actions"),
+        ({"patted": "RAISE"}, "'patted' lists the actions that answer it"),
+        ({"patted": []}, "'patted' lists the actions that answer it"),
+        (["patted"], "is a table: each reflex"),
+    ],
+)
+def test_what_is_wrong_with_the_reflexes_is_said(tmp_path, good, good_actions, reflexes, says):
+    good["reflexes"] = reflexes
+    found = sheets.problems(write_body(tmp_path / "b", good, good_actions))
+    assert any(says in line for line in found), found
+
+
+def test_a_reflex_names_its_actions_by_any_spelling_and_keeps_their_own_names(tmp_path, good, good_actions):
+    good_actions["RAISE"]["also"] = ["LIFT_ARM"]
+    good["reflexes"] = {"patted": ["LIFT_ARM", "WAVE"], "put_down": ["RAISE"]}
+    s = sheets.read(write_body(tmp_path / "b", good, good_actions))
+    assert dict(s.reflexes) == {"patted": ("RAISE", "WAVE"), "put_down": ("RAISE",)}
+    del good["reflexes"]
+    assert dict(sheets.read(write_body(tmp_path / "c", good, good_actions)).reflexes) == {}
+
+
+def test_a_balance_reading_may_say_how_hard_it_is_pressed_down(body):
+    s = sheets.read(body)
+    balance = s.sense("balance")
+    plain = {"roll_deg": 0, "pitch_deg": 0, "turn_dps": 0}
+    assert sheets.check_reading(s, balance, plain) == []
+    assert sheets.check_reading(s, balance, {**plain, "up_g": 1.0}) == []
+    assert any("'up_g' is not a number" in w for w in sheets.check_reading(s, balance, {**plain, "up_g": "heavy"}))
+    assert any("'up_g' is 40" in w for w in sheets.check_reading(s, balance, {**plain, "up_g": 40}))

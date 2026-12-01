@@ -8,7 +8,7 @@ small wrapper for each kind of body. The first body is the SunFounder PiDog.
 body that draws itself in a browser page (B-3), the body check, the one test a wrapper must pass (B-4), and the
 wrapper to copy with [the page on adding a body](docs/adding-a-body.md) (B-5) are here, with their tests. **The
 PiDog's wrapper is written and has not met the dog** ([wrappers/pidog](wrappers/pidog/README.md), B-13 and B-14):
-its sheet, its driver and its 48 actions, proved on a stand-in for SunFounder's library until the dog is on
+its sheet, its driver, its 48 actions and its reflexes, proved on a stand-in for SunFounder's library until the dog is on
 the bench. The performance is begun: the format's reader is built (B-6), and the repertoire, the gate and the motion engine are next. Run the
 tests with
 `python3 -m pytest` (Python 3.11 or later, `requirements-dev.txt`), see the simulated body with

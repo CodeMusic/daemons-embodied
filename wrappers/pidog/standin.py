@@ -15,7 +15,8 @@ repository's own words, not copied):
   `rgb_strip.set_mode(...)`; and `music.pygame.mixer`, which plays and stops nothing but keeps count.
 
 What a person does to a dog with their hands is a WORLD of its own, as the simulated body's is: `tip`, `touch`,
-`sound_from`, `hand` (something in front of it, in centimetres) and `cell`. The driver never calls them.
+`sound_from`, `hand` (something in front of it, in centimetres), `cell`, `lift` (in g) and `warm`. The driver never
+calls them.
 
 `camera()` and `microphone()` stand for the dog's camera and its microphone.
 """
@@ -361,6 +362,7 @@ class Pidog:
         self.music = Music()
         self.distance_cm = 120.0
         self.battery_v = 7.9
+        self.processor_c = 48.0  # not the library's: the Raspberry Pi's own reading, which the driver takes
         self.exit_flag = False
 
     def read_distance(self) -> float:
@@ -388,6 +390,13 @@ class Pidog:
     def cell(self, v: float) -> None:
         self.battery_v = float(v)
 
+    def lift(self, g: float = 1.0) -> None:
+        """Pressed down this hard, in g: 1 at rest, more while it is lifted or set down, less while it is carried."""
+        self.accData = [-float(g) * 16384.0, 0.0, 0.0]
+
+    def warm(self, c: float) -> None:
+        self.processor_c = float(c)
+
 
 class _Camera:
     def read(self) -> bytes:
@@ -406,6 +415,11 @@ class _Microphone:
 
     def close(self) -> None:
         self.closed = True
+
+
+def heat(dog: Pidog) -> float:
+    """The processor's heat, as the Raspberry Pi reads it."""
+    return dog.processor_c
 
 
 def camera() -> _Camera:

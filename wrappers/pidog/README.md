@@ -9,8 +9,8 @@ bench proves it (B-12), and until then its ranges are not measured.
 
 | File | What it is |
 |---|---|
-| `sheet.yaml` | twelve joints on three channels, six senses, a voice, eleven lights, its postures |
-| `actions/` | the 48 actions it comes with (B-14): SunFounder's, the user's own from RoverByteOS, and three that ask, under one set of names |
+| `sheet.yaml` | twelve joints on three channels, seven senses (the seventh its processor's heat), a voice, eleven lights, its postures, and its reflexes: lifted it flies, wags and whoops, set down it stands, patted it nods and wags, risen after a fall it stands |
+| `actions/` | the 48 actions it comes with (B-14): SunFounder's, the user's own from RoverByteOS, and three that ask, under one set of names; and FLY, RoverByteOS's pose for when it is lifted (B-15) |
 | `driver.py` | the ten calls, through the library: its own motion loop, its own timing, its own stop |
 | `standin.py` | a stand-in for the library, and the WORLD a hand makes for it (tip it, pat it, a sound from one side) |
 | `test_pidog.py` | each of the library's traps, proved covered on the stand-in |
@@ -20,7 +20,7 @@ bench proves it (B-12), and until then its ranges are not measured.
     python3 -m tools.bodycheck wrappers/pidog --live                           # on the dog, on the floor
 
 On the dog the check takes several minutes each way: it plays every action from every posture it may start in, and
-most of its 48 start from any of six.
+most of its 49 start from any of seven postures.
 
 ## Getting the dog ready
 

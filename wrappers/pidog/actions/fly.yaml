@@ -1,0 +1,16 @@
+# RoverByteOS's "flying" pose, for when it is picked up (its rover_control.py): the legs splayed in the air.
+name: FLY
+also: [FLYING]
+says: splay its legs out as if it were flying
+origin: given
+uses: [legs]
+from: any
+to: flying
+flows: false
+class: gesture
+finish: true
+takes: []
+does:
+  keyframes:
+    - {ms: 400, pose: {lf_upper: 45, lf_lower: -45, rf_upper: 90, rf_lower: -80, lh_upper: 90, lh_lower: 90, rh_upper: -90, rh_lower: -90}}
+knows: {ms: 400, runs: 0, clean: 0}

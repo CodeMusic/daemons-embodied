@@ -32,7 +32,7 @@ joints:
 # driver's sense(name) answers with a table of exactly these fields:
 #
 #   kind            the sheet says               sense(name) reads
-#   balance         rate_hz                      roll_deg, pitch_deg, turn_dps
+#   balance         rate_hz                      roll_deg, pitch_deg, turn_dps, and up_g (1 at rest) if it can tell
 #   range           min_m, max_m                 m (None when nothing is in range)
 #   touch           pads, strokes                pad (None when untouched), stroke (forward, back or None)
 #   sound_bearing   step_deg                     deg, round from its nose (None when it is quiet)
@@ -83,3 +83,9 @@ frame:
     - {id: lower, parent: upper,                         length_m: 0.08, joint: elbow, foot: true}
 
 actions: actions/       # the folder of the actions it comes with: one file each
+
+# What it does by itself, with no model, when something happens to it: each reflex, and the actions that answer it,
+# in order. The reflexes are picked_up, put_down, patted, and fell (what it does once it is level again after a
+# fall). Picked up and put down need a balance sense that reads up_g. Leave out, or {}, for none.
+reflexes:
+  patted: [RAISE]

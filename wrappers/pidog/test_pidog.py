@@ -333,3 +333,81 @@ def test_every_gait_the_sheet_names_is_one_of_its_routines_and_lasts_what_the_sh
                 assert action.ms == d.routine_ms(action.does.native, stand), action.name
     finally:
         d.close()
+
+
+# ------------------------------------------------------------------------------------- its senses and reflexes
+
+
+def test_its_balance_says_how_hard_it_is_pressed_down_and_its_processor_how_warm(dog):
+    assert dog.sense("balance")["up_g"] == 1.0
+    dog._dog.lift(1.3)
+    assert dog.sense("balance")["up_g"] == 1.3
+    dog._dog.warm(71.5)
+    assert dog.sense("warmth") == {"c": 71.5}
+    assert soon(lambda: dog.status().heat_c == 71.5, within_s=2.5)
+
+
+@pytest.fixture
+def program(clock):
+    from embodied.basal_ganglia.gate import AskFirst
+    from embodied.basal_ganglia.repertoire import Repertoire
+    from embodied.program import BodyProgram
+    from embodied.senses.feel import Senses
+
+    d = W.driver(standin=True, clock=clock)
+    d.connect()
+    prog = BodyProgram(W.sheet, Checked(W.sheet, d), Repertoire(W.sheet, d.natives), asker=AskFirst(clock=clock), clock=clock)
+    yield prog, Senses(prog), d._dog
+    d.close()
+
+
+def ended(handles, within_s=5.0):
+    return [h.wait(within_s) for h in handles]
+
+
+def test_picked_up_it_stops_turns_roam_off_and_flies(program, clock):
+    prog, senses, hw = program
+    prog.gate.set_roam(True)
+    for g in (1.0, 1.3, 0.7):
+        hw.lift(g)
+        found = senses.poll()
+        clock.sleep(0.05)
+    assert [e.name for e in found] == ["PICKED_UP"] and not prog.gate.roam
+    reflex, handles = senses.reflexes.done[-1]
+    assert reflex == "picked_up" and [h.name for h in handles] == ["FLY", "WAG", "WHOOP"]
+    assert all(d is not None and d.ran for d in ended(handles))
+    assert prog.engine.posture == "flying"
+
+
+def test_put_down_it_stands(program, clock):
+    prog, senses, hw = program
+    for g in [1.3, 0.7, 1.3] + [1.0] * 15:
+        hw.lift(g)
+        senses.poll()
+        clock.sleep(0.05)
+    names = [r for r, _ in senses.reflexes.done]
+    assert names == ["picked_up", "put_down"]
+    assert all(d is not None and d.ran for d in ended(senses.reflexes.done[-1][1]))
+    assert prog.engine.posture == "stand"
+
+
+def test_patted_its_lights_warm_and_it_nods_and_wags(program, clock):
+    prog, senses, hw = program
+    hw.touch("RS")
+    assert soon(lambda: any(e.name == "PATTED" for e in senses.poll()))
+    reflex, handles = senses.reflexes.done[-1]
+    assert reflex == "patted" and [h.name for h in handles] == ["NOD", "WAG"]
+    assert hw.rgb_strip.mode[0] != "breath" or hw.rgb_strip.mode[1] != "black"  # the lights took a manner
+
+
+def test_a_low_cell_is_stop_and_it_lies_down(program, clock):
+    prog, senses, hw = program
+    hw.cell(6.7)
+
+    def a_second_on():
+        clock.sleep(1.0)  # the loop reads the status once a second
+        senses.poll()
+        return prog.watch.low
+
+    assert soon(a_second_on, within_s=3.0)
+    assert ("cell" in [s for _, s in prog.reflex.pulls]) and prog.gate.low_cell

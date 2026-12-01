@@ -32,6 +32,7 @@ SHEET_KEYS = (
     "limits",
     "frame",
     "actions",
+    "reflexes",
 )
 ACTION_KEYS = ("name", "also", "says", "origin", "uses", "from", "to", "flows", "class", "finish", "takes", "does", "knows")
 

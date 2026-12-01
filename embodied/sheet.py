@@ -26,6 +26,10 @@ CLASSES = ("gesture", "sound", "travel", "asks", "sends", "spends", "deletes", "
 FEELS = ("none", "position", "current")
 AXES = ("pitch", "yaw", "roll")
 STROKES = ("forward", "back")
+# What a body does by itself, with no model, when something happens to it (the design book, Part 12): the sheet's
+# `reflexes` names the actions that answer each, played in order. `fell` is what it does once it has settled after a
+# fall and is level again; STOP itself, and the settling, are the brainstem's and are not named here.
+REFLEXES = ("picked_up", "put_down", "patted", "fell")
 
 STOP_WITHIN_MS = 150  # the book's time for stop(), unless a sheet's limits name its own
 ANY = "any"  # an action's `from`: every posture the body has
@@ -224,6 +228,7 @@ class Sheet:
     frame: Frame | None
     actions: tuple[Action, ...]
     folder: Path | None = None
+    reflexes: Mapping[str, tuple[str, ...]] = field(default_factory=dict)  # each reflex, and the actions that answer it
 
     @property
     def channels(self) -> tuple[str, ...]:
@@ -274,7 +279,7 @@ class Sheet:
 # Each kind has fixed units. `params` is what a sheet may say of a sense of that kind (True: it must);
 # `reads` is the reading a driver returns for it, as a table of plainly named fields.
 SENSE_KINDS: dict[str, dict[str, Any]] = {
-    "balance": {"params": {"rate_hz": True}, "reads": "roll_deg, pitch_deg, turn_dps"},
+    "balance": {"params": {"rate_hz": True}, "reads": "roll_deg, pitch_deg, turn_dps; up_g where it can tell"},
     "range": {"params": {"min_m": True, "max_m": True}, "reads": "m (None when nothing is in range)"},
     "touch": {"params": {"pads": True, "strokes": False}, "reads": "pad, stroke"},
     "sound_bearing": {"params": {"step_deg": True}, "reads": "deg (None when it is quiet)"},
@@ -311,6 +316,8 @@ def check_reading(sheet: Sheet, sense: Sense, reading: Any) -> list[str]:
         number("roll_deg", -180, 180)
         number("pitch_deg", -180, 180)
         number("turn_dps")
+        if "up_g" in reading:  # how hard it is pressed down, in g: 1 at rest, more as it is lifted, less as it drops
+            number("up_g", -16, 16)
     elif kind == "range":
         number("m", 0, sense.params["max_m"], may_be_none=True)
     elif kind == "touch":
@@ -475,7 +482,7 @@ def _read(path: Path) -> tuple[Sheet | None, list[str]]:
         raw,
         "sheet",
         required=("body", "name", "shape", "postures", "settle"),
-        optional=("maker", "joints", "senses", "voice", "lights", "limits", "frame", "actions"),
+        optional=("maker", "joints", "senses", "voice", "lights", "limits", "frame", "actions", "reflexes"),
     )
     if not raw:
         return None, r.problems or ["sheet: is empty"]
@@ -516,6 +523,7 @@ def _read(path: Path) -> tuple[Sheet | None, list[str]]:
         channels.append("lights")
 
     actions = _read_actions(raw, folder, by_id, channels, postures, [s.name for s in senses], r)
+    reflexes = _read_reflexes(raw.get("reflexes", {}), actions, r)
 
     if r.problems:
         return None, r.problems
@@ -534,6 +542,7 @@ def _read(path: Path) -> tuple[Sheet | None, list[str]]:
         frame=frame,
         actions=tuple(actions),
         folder=folder,
+        reflexes=MappingProxyType(reflexes),
     )
     return sheet, []
 
@@ -773,6 +782,31 @@ def _read_frame(raw: Any, by_id: dict[str, Joint], r: _Reader) -> Frame | None:
     if length is None or width is None:
         return None
     return Frame(length, width, tuple(links))
+
+
+def _read_reflexes(raw: Any, actions: list[Action], r: _Reader) -> dict[str, tuple[str, ...]]:
+    """Each reflex, and the names of the actions that answer it (any spelling, kept as the action's own name)."""
+    if not isinstance(raw, dict):
+        r.say("reflexes", "is a table: each reflex, and a list of the actions that answer it")
+        return {}
+    by: dict[str, str] = {}
+    for a in actions:
+        for n in (a.name, *a.also):
+            by[n] = a.name
+    out: dict[str, tuple[str, ...]] = {}
+    for key, names in raw.items():
+        if key not in REFLEXES:
+            r.say("reflexes", f"'{key}' is not one of {', '.join(REFLEXES)}")
+            continue
+        if not isinstance(names, list) or not names or not all(isinstance(n, str) for n in names):
+            r.say("reflexes", f"'{key}' lists the actions that answer it")
+            continue
+        missing = [n for n in names if n not in by]
+        if missing:
+            r.say("reflexes", f"'{key}' names '{missing[0]}', which is not one of its actions")
+            continue
+        out[key] = tuple(by[n] for n in names)
+    return out
 
 
 def _read_actions(

@@ -105,6 +105,7 @@ SETTLE_DEG_S = 120.0  # it settles gently
 CLOSE_WITHIN_S = 5.0  # close() waits this long, at most, for the dog to settle
 BALANCE_WITHIN_S = 3.0  # connect() waits this long, at most, for the balance sensor's first reading
 GYRO_LSB_PER_DPS = 16.4  # the balance sensor's scale, as the library sets it
+ACC_LSB_PER_G = 16384.0  # and its accelerometer's: gravity lies along its x, as the library's own pitch and roll take it
 HEAT_FILE = Path("/sys/class/thermal/thermal_zone0/temp")  # the processor's heat, in thousandths of a degree
 TOUCHES = {"L": ("rear", None), "R": ("front", None), "LS": ("rear", "forward"), "RS": ("front", "back")}
 LIGHTS = {"steady": "monochromatic", "breathe": "breath", "pulse": "boom"}
@@ -132,6 +133,7 @@ class _Library:
     Pidog: Callable[[], Any]
     camera: Callable[[], Any]
     microphone: Callable[[], Any]
+    heat: Callable[[Any], float | None]  # the processor's heat, in degrees, given the dog
 
 
 class Driver(BaseDriver):
@@ -327,7 +329,12 @@ class Driver(BaseDriver):
                     raise RuntimeError("its balance sensor does not answer")
                 gyro = getattr(dog, "gyroData", None) or [0.0]
                 turn = _number(gyro[0]) or 0.0
-                return {"roll_deg": round(roll, 2), "pitch_deg": round(pitch, 2), "turn_dps": round(turn / GYRO_LSB_PER_DPS, 2)}
+                reading = {"roll_deg": round(roll, 2), "pitch_deg": round(pitch, 2), "turn_dps": round(turn / GYRO_LSB_PER_DPS, 2)}
+                acc = getattr(dog, "accData", None)
+                ax = _number(acc[0]) if isinstance(acc, (list, tuple)) and acc else None
+                if ax is not None:
+                    reading["up_g"] = round(-ax / ACC_LSB_PER_G, 3)  # 1 at rest, as the library's offsets leave it
+                return reading
             if kind == "range":
                 cm = _number(dog.read_distance())
                 lo, hi = sense.params["min_m"], sense.params["max_m"]
@@ -349,6 +356,11 @@ class Driver(BaseDriver):
                 if self._eye is None:
                     self._eye = self._lib.camera()  # the camera is opened the first time it is looked through
                 return {"frame": bytes(self._eye.read()), "format": "jpeg"}
+            if kind == "heat":
+                c = _number(self._lib.heat(dog))
+                if c is None:
+                    raise RuntimeError("its processor's heat cannot be read")
+                return {"c": round(c, 1)}
             if kind == "cell":
                 v, percent = self._cell_now()
                 if v is None:
@@ -417,7 +429,7 @@ class Driver(BaseDriver):
         if self._standin:
             from . import standin
 
-            return _Library(standin.Pidog, standin.camera, standin.microphone)
+            return _Library(standin.Pidog, standin.camera, standin.microphone, standin.heat)
         _must_be_64_bit()
         try:
             from pidog import Pidog
@@ -426,7 +438,7 @@ class Driver(BaseDriver):
                 f"SunFounder's library is not on this computer ({e}). On the dog it is installed by its maker's own "
                 "steps; it also needs the readchar package, which it brings in as it starts"
             ) from e
-        return _Library(Pidog, _Eye, _Ear)
+        return _Library(Pidog, _Eye, _Ear, _processor_heat)
 
     def _read_routines(self, dog: Any) -> None:
         """Read each gait from the library's action table, by attribute, and check it against this driver's own
@@ -561,8 +573,9 @@ class Driver(BaseDriver):
         except Exception:  # noqa: BLE001
             self._parts["cell"] = False
         try:
-            self._heat_c = round(int(HEAT_FILE.read_text().strip()) / 1000.0, 1) if HEAT_FILE.is_file() else None
-        except (OSError, ValueError):
+            c = _number(self._lib.heat(dog)) if self._lib is not None else None
+            self._heat_c = round(c, 1) if c is not None else None
+        except Exception:  # noqa: BLE001
             self._heat_c = None
 
     def _cell_now(self) -> tuple[float | None, float | None]:
@@ -704,6 +717,14 @@ class _Ear:
 
 
 # ------------------------------------------------------------------------------------------------ helpers
+
+
+def _processor_heat(dog: Any) -> float | None:
+    """The Raspberry Pi's own reading of its processor's heat: under the fur, the nearest thing to the servos'."""
+    try:
+        return int(HEAT_FILE.read_text().strip()) / 1000.0 if HEAT_FILE.is_file() else None
+    except (OSError, ValueError):
+        return None
 
 
 def _must_be_64_bit() -> None:
