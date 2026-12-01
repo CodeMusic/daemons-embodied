@@ -3,9 +3,9 @@
 *DRAFT: every word here waits on the user's approval. The design is the book's Part 12, "The first body: the PiDog".*
 
 SunFounder's PiDog, the first kit, with the Raspberry Pi Zero 2 W that is in it. **It has not met the dog yet.** It
-was written against SunFounder's own library source (its `pidog` package and robot_hat 2.0, read 2026-11-30) and
-proved on a stand-in for that library, so everything here runs on any computer. Only the dog on the bench proves it
-(B-12), and until then its ranges are not measured.
+was written against SunFounder's own library source (its `pidog` package, and robot_hat 2.0 and 2.5.x, read
+2026-11-30) and proved on a stand-in for that library, so everything here runs on any computer. Only the dog on the
+bench proves it (B-12), and until then its ranges are not measured.
 
 | File | What it is |
 |---|---|
@@ -21,6 +21,33 @@ proved on a stand-in for that library, so everything here runs on any computer. 
 
 On the dog the check takes several minutes each way: it plays every action from every posture it may start in, and
 most of its 48 start from any of six.
+
+## Getting the dog ready
+
+What the wrapper needs of the dog's Raspberry Pi, from SunFounder's own pages (read 2026-11-30). Nothing here names
+a network, a user or a key: those are the dog's own, set when its card is made, and never written in this repository.
+
+1. **Keep its calibration first.** The library keeps this dog's servo offsets (up to 20 degrees a joint) and its
+   balance sensor's offsets in `~/.config/pidog/pidog.conf` on the card (the library's source names the file;
+   SunFounder's pages do not). A new card has none, and the dog would be calibrated again. Copy that file off
+   before anything is reflashed, and back onto the new card afterwards.
+2. **A card moved from a Pi 4B may simply boot on a Zero 2 W.** One 64-bit Raspberry Pi OS image runs on both.
+   Try the old card before making a new one.
+3. **A new card**: Raspberry Pi Imager, the board the Zero 2 W, and **Raspberry Pi OS (64-bit)**; SunFounder says
+   never the 32-bit one, and the driver refuses it. Lite is enough. A Zero 2 W is set up headless, so fill in the
+   Imager's settings (its name, its user, its Wi-Fi, SSH on with your key) before writing the card.
+4. **SunFounder's libraries**, as their install page gives them: `git`, `python3-pip`, `python3-setuptools` and
+   `python3-smbus` from apt; robot-hat from its `2.5.x` branch (`sudo python3 install.py`); vilib
+   (`sudo python3 install.py`); pidog (`sudo pip3 install . --break-system-packages`); then robot-hat's
+   `sudo bash i2samp.sh` for the speaker, answering y three times, and a restart. I2C and SPI must be on
+   (`sudo i2cdetect -y 1` shows the balance sensor at 0x36 and the lights at 0x74).
+5. **This repository on the dog** (it is public, so a plain `git clone` over https) and its `requirements.txt`. Its
+   install as a service is B-37; for the bench, the clone is enough.
+6. **Then the check, dry, with the servos' power off**: `python3 -m tools.bodycheck wrappers/pidog`. SunFounder runs
+   everything with `sudo`; if the pins refuse an ordinary user, so does this.
+
+The camera is reached through `picamera2` and the microphone through PyAudio. vilib's and robot-hat's installs are
+expected to bring both (robot-hat brings PyAudio in as it starts); the bench will say.
 
 ## Its angles are the library's
 
