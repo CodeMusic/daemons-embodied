@@ -144,6 +144,12 @@ class BodyProgram:
             except Exception:
                 log.exception("the lights could not show the manner")
 
+    @property
+    def doing(self) -> list[str]:
+        """The actions on their way just now, oldest first."""
+        with self._lock:
+            return [h.name for h in self._handles]
+
     def interrupt(self) -> None:
         """Spoken over, and it is speech: an action marked `finish` completes, any other is brought to rest where
         it stood, and the ones still waiting are dropped."""
