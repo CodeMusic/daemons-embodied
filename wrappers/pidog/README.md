@@ -62,6 +62,20 @@ joint should go no further. It halts, keeps a margin of 5 degrees inside where y
 is front, which way its sound bearing counts, how hard a lift really pushes (`up_g`). `--out bench.yaml` keeps what
 was found. Add `--option standin=true` to try any of it on a computer with no dog.
 
+## The day it performs a typed line
+
+Phase C is done when the real dog passes the check live and performs a typed line. With its ranges in the sheet
+and the check passed, the body program is started as itself and a line is typed at its door:
+
+    python3 -m tools.bodyd wrappers/pidog --state ~/.config/daemons-body
+    curl -s localhost:4780/body/say -d '{"line": "Hello. {sit} I am sitting {wag tail} now."}'
+    curl -s localhost:4780/body/do -d '{"name": "cell"}'       # an action that asks: its reading comes back
+    curl -s -X POST localhost:4780/body/stop                   # the reflex: it lies down
+
+It starts settled, says which words it said, which actions ran and which names it dropped, and does not walk until
+ROAM is on. All of this was run on the stand-in on 2026-12-01 (`--option standin=true`), with those answers; the
+voice is not built yet, so its words are counted and not heard.
+
 The camera is reached through `picamera2` and the microphone through PyAudio. vilib's and robot-hat's installs are
 expected to bring both (robot-hat brings PyAudio in as it starts); the bench will say.
 
