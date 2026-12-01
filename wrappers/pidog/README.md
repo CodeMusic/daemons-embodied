@@ -9,7 +9,7 @@ bench proves it (B-12), and until then its ranges are not measured.
 
 | File | What it is |
 |---|---|
-| `sheet.yaml` | twelve joints on three channels, seven senses (the seventh its processor's heat), a voice, eleven lights, its postures, and its reflexes: lifted it flies, wags and whoops, set down it stands, patted it nods and wags, risen after a fall it stands |
+| `sheet.yaml` | twelve joints on three channels, seven senses (the seventh its processor's heat), a voice, eleven lights, its postures, its reflexes (lifted it flies, wags and whoops, set down it stands, patted it nods and wags, risen after a fall it stands) and its frame: the library's leg model as links, so its head has a glance, a sway and a breath |
 | `actions/` | the 48 actions it comes with (B-14): SunFounder's, the user's own from RoverByteOS, and three that ask, under one set of names; and FLY, RoverByteOS's pose for when it is lifted (B-15) |
 | `driver.py` | the ten calls, through the library: its own motion loop, its own timing, its own stop |
 | `standin.py` | a stand-in for the library, and the WORLD a hand makes for it (tip it, pat it, a sound from one side) |
@@ -45,6 +45,22 @@ a network, a user or a key: those are the dog's own, set when its card is made, 
    install as a service is B-37; for the bench, the clone is enough.
 6. **Then the check, dry, with the servos' power off**: `python3 -m tools.bodycheck wrappers/pidog`. SunFounder runs
    everything with `sudo`; if the pins refuse an ordinary user, so does this.
+
+## On the bench (B-12)
+
+`tools/bench.py` is what the bench is done with. Each line is a few minutes with the dog on the desk:
+
+    python3 -m tools.bench wrappers/pidog report                  # what answers: every part, every sense read once
+    python3 -m tools.bench wrappers/pidog senses --seconds 60     # tip it, pat it, clap beside it: which way each reads
+    python3 -m tools.bench wrappers/pidog range --channel legs    # each leg joint walked outward until you press Enter
+    python3 -m tools.bench wrappers/pidog sounds                  # how long each of its sounds really lasts
+    python3 -m tools.bench wrappers/pidog soak --minutes 10 SIT STAND WAG   # its heat under the fur, action after action
+
+`range` is the first bench job: hold the dog in the air or on a stand, legs free, and press Enter the moment a
+joint should go no further. It halts, keeps a margin of 5 degrees inside where you stopped it, and prints the
+`min` and `max` for the sheet. `senses` settles what only the dog can tell: which way its balance leans, which pad
+is front, which way its sound bearing counts, how hard a lift really pushes (`up_g`). `--out bench.yaml` keeps what
+was found. Add `--option standin=true` to try any of it on a computer with no dog.
 
 The camera is reached through `picamera2` and the microphone through PyAudio. vilib's and robot-hat's installs are
 expected to bring both (robot-hat brings PyAudio in as it starts); the bench will say.

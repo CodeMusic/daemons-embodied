@@ -411,3 +411,41 @@ def test_a_low_cell_is_stop_and_it_lies_down(program, clock):
 
     assert soon(a_second_on, within_s=3.0)
     assert ("cell" in [s for _, s in prog.reflex.pulls]) and prog.gate.low_cell
+
+
+# ------------------------------------------------------------------------------------------------ its frame
+
+
+def test_its_frame_puts_every_foot_where_the_librarys_own_leg_model_puts_it():
+    """The sheet's frame is the library's leg geometry written as links: for every frame of every gait, and for
+    STAND, working the feet out of the sheet's frame gives back the foot positions the library began from."""
+    figure = wrapper.load(FOLDER.parent / "sim").module("figure")
+    frame = W.sheet.frame
+    assert frame is not None
+    hips = {link.id: link.at_m for link in frame.links if link.parent == "body"}
+    legs = ("lf", "rf", "lh", "rh")  # the library's order of the legs
+    sets = [[[-15, 95], [-15, 95], [5, 90], [5, 90]]]  # STAND, as the library's action table gives it
+    for gait in (STANDIN.Walk(1, 0), STANDIN.Walk(-1, 0), STANDIN.Walk(1, -1), STANDIN.Walk(1, 1), STANDIN.Trot(1, 0)):
+        sets += gait.get_coords()
+    checked = 0
+    for coords in sets:
+        pose = dict(zip(DRIVER.LEGS, STANDIN.legs_angle_calculation(coords)))
+        feet = {line["id"]: line["b"] for line in figure.skeleton(frame, pose) if line["foot"]}
+        for leg, (y, z) in zip(legs, coords):
+            hip, foot = hips[f"{leg}_upper"], feet[f"{leg}_lower"]
+            # the library's y runs backward and its z down, in millimetres; a leg the library cannot reach it bends
+            reach = (y * y + z * z) ** 0.5
+            if not (STANDIN.FOOT - STANDIN.LEG) < reach < (STANDIN.FOOT + STANDIN.LEG):
+                continue
+            assert foot[0] - hip[0] == pytest.approx(-y / 1000.0, abs=1e-6)
+            assert foot[2] - hip[2] == pytest.approx(-z / 1000.0, abs=1e-6)
+            assert foot[1] == pytest.approx(hip[1], abs=1e-9)  # a leg swings in its own plane
+            checked += 1
+    assert checked > 700
+
+
+def test_its_head_gives_the_idle_layer_a_glance_a_sway_and_a_breath():
+    from embodied.cerebellum.idle import Idle
+
+    idle = Idle(W.sheet)
+    assert (idle.glance, idle.sway, idle.breath) == ("head_yaw", "head_roll", "head_pitch")

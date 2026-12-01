@@ -57,6 +57,29 @@ limits:
   tilt_deg: 40      # DRAFT until the bench: how far it may lean before it has fallen
   hold_s: 5         # DRAFT: its fur warms its servos, and the bench says how long a pose may be held (B-12)
   rest_ratio: 2.0   # DRAFT: the same
+# Its lengths. The legs are the library's own leg model, written as links: an upper leg of 42 mm and a lower of 76,
+# on a body 117 by 98 mm, and the library's two angles a leg (its upper leg's swing back from straight down, and
+# its knee's opening less a right angle), the right side mirrored. A test works the library's own foot positions
+# back out of these for every frame of its walks. Its neck, head and tail are NOT measured: they are here so that it
+# can be drawn and so that its head has a glance, a sway and a breath; which way each head servo turns is for the
+# bench (B-12).
+frame:
+  body: {length_m: 0.117, width_m: 0.098}
+  links:
+    - {id: lf_upper, parent: body,     at_m: [0.0585, 0.049, 0.0],   length_m: 0.042, joint: lf_upper, zero_deg: -90, turns: -1}
+    - {id: lf_lower, parent: lf_upper,                               length_m: 0.076, joint: lf_lower, zero_deg: 90,  turns: -1, foot: true}
+    - {id: rf_upper, parent: body,     at_m: [0.0585, -0.049, 0.0],  length_m: 0.042, joint: rf_upper, zero_deg: -90, turns: 1}
+    - {id: rf_lower, parent: rf_upper,                               length_m: 0.076, joint: rf_lower, zero_deg: 90,  turns: 1,  foot: true}
+    - {id: lh_upper, parent: body,     at_m: [-0.0585, 0.049, 0.0],  length_m: 0.042, joint: lh_upper, zero_deg: -90, turns: -1}
+    - {id: lh_lower, parent: lh_upper,                               length_m: 0.076, joint: lh_lower, zero_deg: 90,  turns: -1, foot: true}
+    - {id: rh_upper, parent: body,     at_m: [-0.0585, -0.049, 0.0], length_m: 0.042, joint: rh_upper, zero_deg: -90, turns: 1}
+    - {id: rh_lower, parent: rh_upper,                               length_m: 0.076, joint: rh_lower, zero_deg: 90,  turns: 1,  foot: true}
+    - {id: neck,      parent: body,      at_m: [0.0585, 0.0, 0.0],   length_m: 0.040, zero_deg: 50}
+    - {id: head_yaw,  parent: neck,                                  length_m: 0.0,   joint: head_yaw, axis: yaw, zero_deg: 0}
+    - {id: head_roll, parent: head_yaw,                              length_m: 0.0,   joint: head_roll, axis: roll}
+    - {id: head,      parent: head_roll,                             length_m: 0.050, joint: head_pitch, zero_deg: -50}
+    - {id: tail_root, parent: body,      at_m: [-0.0585, 0.0, 0.0],  length_m: 0.0,   zero_deg: 150}
+    - {id: tail,      parent: tail_root,                             length_m: 0.070, joint: tail, axis: yaw}
 actions: actions/
 # What it does by itself, with no model (Part 12, "Its reflexes"): RoverByteOS's, written and never switched on.
 # DRAFT. Each still goes through the gate; STOP and the settling after a fall are the brainstem's.
