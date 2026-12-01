@@ -356,7 +356,10 @@ def program(clock):
 
     d = W.driver(standin=True, clock=clock)
     d.connect()
-    prog = BodyProgram(W.sheet, Checked(W.sheet, d), Repertoire(W.sheet, d.natives), asker=AskFirst(clock=clock), clock=clock)
+    # No quiet hours here: the gate refuses a sound at night, and these tests must not depend on when they are run.
+    prog = BodyProgram(
+        W.sheet, Checked(W.sheet, d), Repertoire(W.sheet, d.natives), asker=AskFirst(clock=clock), clock=clock, quiet_hours=None
+    )
     yield prog, Senses(prog), d._dog
     d.close()
 
@@ -449,3 +452,118 @@ def test_its_head_gives_the_idle_layer_a_glance_a_sway_and_a_breath():
 
     idle = Idle(W.sheet)
     assert (idle.glance, idle.sway, idle.breath) == ("head_yaw", "head_roll", "head_pitch")
+
+
+def test_in_the_quiet_hours_a_lifted_dog_flies_and_wags_and_does_not_whoop(clock):
+    """A reflex's actions go through the gate like any other: at night the whoop is refused, and the rest still run."""
+    from datetime import datetime
+
+    from embodied.basal_ganglia.gate import AskFirst
+    from embodied.basal_ganglia.repertoire import Repertoire
+    from embodied.program import BodyProgram
+    from embodied.senses.feel import Senses
+
+    d = W.driver(standin=True, clock=clock)
+    d.connect()
+    try:
+        prog = BodyProgram(
+            W.sheet, Checked(W.sheet, d), Repertoire(W.sheet, d.natives), asker=AskFirst(clock=clock), clock=clock,
+            wall=lambda: datetime(2026, 12, 1, 23, 30),
+        )
+        senses = Senses(prog)
+        for g in (1.0, 1.3, 0.7):
+            d._dog.lift(g)
+            senses.poll()
+            clock.sleep(0.05)
+        _, handles = senses.reflexes.done[-1]
+        ran = {h.name: h.wait(5.0).ran for h in handles}
+        assert ran == {"FLY": True, "WAG": True, "WHOOP": False}
+    finally:
+        d.close()
+
+
+# ------------------------------------------------------------------------------- it performs a typed line
+
+
+class SpokenAloud:
+    """A voice that says nothing and keeps what it was given."""
+
+    def __init__(self):
+        self.said = []
+
+    def say(self, text):
+        self.said.append(text)
+        return text
+
+    def duck(self, level):
+        pass
+
+    def cut(self):
+        pass
+
+
+def performer(prog):
+    from turn.performance.perform import Performer
+
+    voice = SpokenAloud()
+    return Performer(voice, prog, W.sheet.actions), voice
+
+
+def test_it_performs_a_typed_line_in_order(program):
+    """Phase C's own finish line, on the stand-in: a typed line with braces, performed by the dog's own wrapper."""
+    prog, _, hw = program
+    p, voice = performer(prog)
+    out = p.perform(["Hello. {sit} I am sitting {wag tail} now. ", "{shake paw} Done."])
+    assert out.said == ["Hello.", "I am sitting", "now.", "Done."] == voice.said
+    assert out.done[:2] == ["SIT", "SHAKE_PAW"] and set(out.done) == {"SIT", "SHAKE_PAW", "WAG"}
+    assert out.dropped == [] and out.asked is None and not out.cut
+    assert prog.engine.posture == "sit"
+    sit = [W.sheet.posture("sit").pose[id] for id in DRIVER.LEGS]
+    assert soon(lambda: hw.legs.last() == sit)
+
+
+def test_it_finds_its_own_way_to_where_an_action_starts(program):
+    prog, _, _ = program
+    p, _ = performer(prog)
+    assert prog.engine.posture == "lie"
+    out = p.perform(["{high five}"])  # it starts sitting, and the dog is lying: it sits first, by itself
+    assert out.done == ["HIGH_FIVE"] and prog.engine.posture == "sit"
+
+
+def test_a_name_it_does_not_have_is_dropped_and_never_spoken(program):
+    prog, _, _ = program
+    p, voice = performer(prog)
+    out = p.perform(["Good {moonwalk} dog."])
+    assert out.said == ["Good dog."] and out.done == [] and out.dropped == ["{moonwalk}"]
+
+
+def test_it_does_not_walk_until_roam_is_on_and_there_is_room(program):
+    prog, _, hw = program
+    p, _ = performer(prog)
+    assert p.perform(["{forward}"]).done == []  # ROAM is off when a body starts
+    prog.gate.set_roam(True)
+    hw.hand(None)  # nothing ahead
+    out = p.perform(["{forward}"])
+    assert out.done == ["FORWARD"] and prog.engine.posture == "stand"  # it stood up first, and ends standing
+
+
+def test_an_action_that_asks_ends_this_part_of_the_answer_with_its_reading(program):
+    prog, _, hw = program
+    p, voice = performer(prog)
+    hw.cell(7.6)
+    assert soon(lambda: prog.body.sense("cell")["v"] == 7.6, within_s=2.5)
+    out = p.perform(["Let me check. {cell} I have plenty."])
+    assert out.said == ["Let me check."] and out.done == ["CELL"]
+    assert out.asked == ("CELL", {"v": 7.6, "percent": 60.0})
+    out = p.perform(["{look}"])
+    assert out.asked[0] == "LOOK" and out.asked[1]["format"] == "jpeg"
+
+
+def test_stop_from_the_phone_drops_everything_and_it_lies_down(program):
+    prog, _, hw = program
+    p, _ = performer(prog)
+    p.perform(["{sit}"])
+    prog.reflex.pull("phone")
+    assert prog.engine.posture == "lie" and prog.reflex.pulls[-1][1] == "phone"
+    lie = [LIE[id] for id in DRIVER.LEGS]
+    assert soon(lambda: (prog.clock.sleep(0.2) or True) and hw.legs.last() == lie, within_s=3.0)
