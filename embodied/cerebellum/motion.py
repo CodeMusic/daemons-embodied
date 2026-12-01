@@ -171,10 +171,29 @@ class Engine:
         if settle is not None:
             self.pose.update({k: float(v) for k, v in settle.pose.items()})
 
-    def play(self, action: Action, args: Mapping[str, Any] | None = None, feeling: Feeling | None = None) -> Running:
-        """Run one action that has passed the gate, waiting first for its channels."""
+    def rest(self, channels: tuple[str, ...]) -> None:
+        """Bring the joints of these channels back to the pose of the posture the body is in: an action cut short is
+        settled where it stood, not left mid-move."""
+        posture = self.sheet.posture(self.posture)
+        if posture is None:
+            return
+        targets = {}
+        for j in self.sheet.joints:
+            if j.channel in channels and j.id in posture.pose:
+                targets[j.id] = float(posture.pose[j.id])
+        if not targets:
+            return
+        ms = max(1, max(math.ceil(abs(a - self.pose.get(id, a)) / self.sheet.joint(id).top_speed * 1000)
+                        if self.sheet.joint(id).top_speed > 0 else 1 for id, a in targets.items()))
+        self._body.move(targets, max(ms, 300))
+        self.pose.update(targets)
+
+    def play(self, action: Action, args: Mapping[str, Any] | None = None, feeling: Feeling | None = None,
+             cancel: threading.Event | None = None) -> Running:
+        """Run one action that has passed the gate, waiting first for its channels. `cancel` ends this play alone
+        (an answer spoken over); `stop()` ends every play."""
         with self._lock:
-            generation = self._generation
+            generation = (self._generation, cancel)
         p = plan(self.sheet, action, self.pose, args, feeling or self.feeling)
         while self._clock.now() < self.channels.free_at(action.uses):
             if self._stopped(generation):
@@ -203,7 +222,7 @@ class Engine:
                     self.pose.update({k: float(v) for k, v in ends.pose.items()})
         return Running(p, started, finished)
 
-    def _wait(self, started: float, at_ms: float, generation: int) -> bool:
+    def _wait(self, started: float, at_ms: float, generation: tuple[int, threading.Event | None]) -> bool:
         until = started + at_ms / 1000
         while self._clock.now() < until:
             if self._stopped(generation):
@@ -211,6 +230,10 @@ class Engine:
             self._clock.sleep(min(0.02, until - self._clock.now()))
         return not self._stopped(generation)
 
-    def _stopped(self, generation: int) -> bool:
+    def _stopped(self, generation: tuple[int, threading.Event | None]) -> bool:
+        """`generation` is the engine's count of stops when the play began, and the play's own cancel."""
+        count, cancel = generation
+        if cancel is not None and cancel.is_set():
+            return True
         with self._lock:
-            return self._generation != generation
+            return self._generation != count

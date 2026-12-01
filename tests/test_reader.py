@@ -181,3 +181,17 @@ def test_it_reads_a_bodys_own_actions():
     beats, reader = read(f"Watch. {{{action.name.lower().replace('_', ' ')}}} There.", sheet.actions)
     assert [type(b) for b in beats] == [Say, Do, Say] and beats[1].name == action.name
     assert reader.dropped == []
+
+
+def test_a_mood_it_is_handed_may_be_written_in_braces():
+    from turn.performance.reader import Mood, Reader
+
+    class Rec:
+        def __init__(self, name):
+            self.name, self.also, self.takes = name, (), ()
+
+    reader = Reader([Rec("WAG")], moods=["CURIOUS", "calm"])
+    beats = reader.feed("{Curious} Oh? {calm} {WAG} {sleepy} ") + reader.finish()
+    assert beats[0] == Mood("curious") and Mood("calm") in beats
+    assert reader.dropped == ["{sleepy}"]
+    assert Reader([Rec("CALM")], moods=["CALM"]).feed("{calm}")[0].name == "CALM"  # an action of the name wins

@@ -19,7 +19,8 @@ The rules, each held by a golden test (`tests/test_reader.py`):
 - **A brace that never closes** is read as words, with the brace taken out. A closing brace with none open is
   taken out.
 - **Nothing in braces ever reaches the voice.**
-- **RoverByteOS's forms still read**: `["sit"]` is the action SIT and `<"curious">` a MOOD beat.
+- **RoverByteOS's forms still read**: `["sit"]` is the action SIT and `<"curious">` a MOOD beat. A mood it is
+  handed may also be written in braces, `{CURIOUS}`, and is a MOOD beat too.
 - **A model's tool calls** become DO beats at the place in the answer where each was made (`Reader.call`).
 - **For a small model, a grammar** (llama.cpp's GBNF) made from the actions it is offered holds its output to them:
   it cannot write a name that is not in its list (`grammar`).
@@ -111,7 +112,9 @@ def spelling(text: str) -> str:
 class Reader:
     """Reads one answer. Feed it the answer as it arrives; each call hands back the beats that are whole."""
 
-    def __init__(self, repertoire: Iterable[Record]):
+    def __init__(self, repertoire: Iterable[Record], moods: Iterable[str] = ()):
+        """`moods` are the manner beats it may name in braces, `{CURIOUS}`; an action of the same name wins."""
+        self._moods = {spelling(m) for m in moods if isinstance(m, str)}
         self._known: dict[str, Record] = {}
         for action in repertoire:
             for name in (action.name, *getattr(action, "also", ())):
@@ -177,6 +180,8 @@ class Reader:
                         positional.append(token)
                 args = self._checked(action, positional, named)
                 return self._said() + [Do(action.name, args, written)]
+        if len(tokens) == 1 and spelling(tokens[0]) in self._moods:
+            return self._said() + [Mood(tokens[0].strip().lower())]
         self._drop(written)
         return []
 
