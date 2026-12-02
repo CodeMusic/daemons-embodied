@@ -96,6 +96,7 @@ ROUTINES: dict[str, Gait | Noise] = {
     "whoop": Noise("woohoo.mp3"),
 }
 
+MAX_STEPS = 5  # the most strides a gait is played for in one go; the sheet's `steps` says the same
 TICK_S = 0.02  # the motion loop's beat
 POLL_S = 0.05  # how often touch and the sound bearing are asked
 SLOW_S = 1.0  # how often the cell and the heat are read
@@ -303,17 +304,19 @@ class Driver(BaseDriver):
         routine = ROUTINES.get(native) if isinstance(native, str) else None  # rule 1: looked up, never run by name
         if routine is None:
             raise Refused(f"'{native}' is not one of its routines")
-        if args:
-            raise Refused(f"'{native}' takes no arguments")
+        if isinstance(routine, Noise):
+            if args:
+                raise Refused(f"'{native}' takes no arguments")
+            with self._held():
+                self._must_be_connected()
+                self._play_file(routine.file, self._clock.now())
+            return
+        steps = _steps(native, args)
         with self._held():
             self._must_be_connected()
-            now = self._clock.now()
-            if isinstance(routine, Noise):
-                self._play_file(routine.file, now)
-                return
             if native in self._unusable:
                 raise Refused(self._unusable[native])
-            self._lay(self._routines[native], routine.speed, now)
+            self._lay(self._strides(native, steps), routine.speed, self._clock.now())
 
     def sense(self, name: str) -> Mapping[str, Any]:
         sense = self.sheet.sense(name) if isinstance(name, str) else None
@@ -467,11 +470,16 @@ class Driver(BaseDriver):
                 continue
             self._routines[key] = poses
 
-    def routine_ms(self, key: str, start: Mapping[str, float]) -> int:
+    def _strides(self, key: str, steps: int) -> list[dict[str, float]]:
+        """A gait's frames for this many strides, and then its stand: it stands up once, at the end."""
+        frames = self._routines[key]
+        return frames[:-1] * steps + frames[-1:]
+
+    def routine_ms(self, key: str, start: Mapping[str, float], steps: int = 1) -> int:
         """How long a gait takes from this pose, as the motion loop plays it (for the sheet's `knows`)."""
         at = dict(start)
         total = 0
-        for pose in self._routines[key]:
+        for pose in self._strides(key, steps):
             delta = max(abs(pose[id] - at[id]) for id in pose)
             total += library_frame_ms(delta, ROUTINES[key].speed, min(self._speed[id] for id in pose))
             at.update(pose)
@@ -717,6 +725,18 @@ class _Ear:
 
 
 # ------------------------------------------------------------------------------------------------ helpers
+
+
+def _steps(native: str, args: Mapping[str, float | str] | None) -> int:
+    """How many strides a gait is asked for: `steps`, a whole number from 1 to MAX_STEPS, and one if it is not
+    said. A gait takes nothing else."""
+    args = dict(args or {})
+    steps = args.pop("steps", 1)
+    if args:
+        raise Refused(f"'{native}' takes no '{sorted(args)[0]}'")
+    if isinstance(steps, bool) or not isinstance(steps, (int, float)) or steps != int(steps) or not 1 <= steps <= MAX_STEPS:
+        raise Refused(f"'{native}' takes 1 to {MAX_STEPS} steps")
+    return int(steps)
 
 
 def _processor_heat(dog: Any) -> float | None:

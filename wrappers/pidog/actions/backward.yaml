@@ -1,5 +1,5 @@
 name: BACKWARD
-says: walk backward one stride
+says: walk backward, a stride for each step asked
 origin: given
 uses: [legs]
 from: stand
@@ -7,6 +7,6 @@ to: stand
 flows: false
 class: travel
 finish: false
-takes: []
+takes: [{name: steps, min: 1, max: 5, default: 1}]   # how many strides; what the body knows is one
 does: {native: backward}
 knows: {ms: 2100, runs: 0, clean: 0}

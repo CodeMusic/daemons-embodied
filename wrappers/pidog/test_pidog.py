@@ -567,3 +567,61 @@ def test_stop_from_the_phone_drops_everything_and_it_lies_down(program):
     assert prog.engine.posture == "lie" and prog.reflex.pulls[-1][1] == "phone"
     lie = [LIE[id] for id in DRIVER.LEGS]
     assert soon(lambda: (prog.clock.sleep(0.2) or True) and hw.legs.last() == lie, within_s=3.0)
+
+
+# ------------------------------------------------------------------------------------ a gait takes its steps
+
+GAITS = ("FORWARD", "BACKWARD", "TURN_LEFT", "TURN_RIGHT", "TROT")
+
+
+def test_each_gait_takes_steps_one_unless_told_and_no_more_than_the_driver_plays():
+    for name in GAITS:
+        action = W.sheet.action(name)
+        assert action.arguments() == {"steps": 1}, name
+        (steps,) = action.takes
+        assert (steps.min, steps.max) == (1, DRIVER.MAX_STEPS)
+
+
+def test_a_gait_asked_for_three_steps_walks_three_strides_and_ends_standing(dog, clock):
+    stand = dict(W.sheet.posture("stand").pose)
+    dog.move(stand, 500)
+    clock.sleep(0.6)
+    one, three = dog.routine_ms("forward", stand), dog.routine_ms("forward", stand, steps=3)
+    assert 2.5 * one < three < 3.0 * one  # three strides, and it stands up once, at the end
+    dog.run("forward", {"steps": 3})
+    clock.sleep((three - 100) / 1000.0)
+    assert "legs" in dog.status().moving
+    clock.sleep(0.2)
+    status = dog.status()
+    assert not status.moving
+    assert all(abs(status.pose[id] - a) < 0.5 for id, a in stand.items())
+
+
+@pytest.mark.parametrize("steps", [0, 6, 2.5, "many", True, None, -1])
+def test_a_gait_refuses_steps_it_cannot_take(dog, steps):
+    with pytest.raises(Refused):
+        dog.run("forward", {"steps": steps})
+
+
+def test_only_a_gait_takes_steps_and_a_gait_takes_nothing_else(dog):
+    with pytest.raises(Refused):
+        dog.run("bark", {"steps": 2})
+    with pytest.raises(Refused):
+        dog.run("trot", {"steps": 2, "speed": 100})
+    dog.run("trot", {"steps": 2})
+
+
+def test_a_typed_line_may_say_how_many_steps(program):
+    prog, _, hw = program
+    p, _ = performer(prog)
+    prog.gate.set_roam(True)
+    hw.hand(None)
+    p.perform(["{stand}"])
+    stand = dict(W.sheet.posture("stand").pose)
+    began = prog.clock.now()
+    out = p.perform(["{forward 2}"])
+    took_ms = (prog.clock.now() - began) * 1000
+    assert out.done == ["FORWARD"] and prog.engine.posture == "stand"
+    assert took_ms >= prog.body._driver.routine_ms("forward", stand, steps=2) - 50
+    out = p.perform(["{forward 9}"])  # more than it may: brought to the most it takes, and still walked
+    assert out.done == ["FORWARD"]

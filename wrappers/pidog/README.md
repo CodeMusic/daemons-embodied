@@ -63,6 +63,13 @@ joint should go no further. It halts, keeps a margin of 5 degrees inside where y
 is front, which way its sound bearing counts, how hard a lift really pushes (`up_g`). `--out bench.yaml` keeps what
 was found. Add `--option standin=true` to try any of it on a computer with no dog.
 
+## A walk takes its steps
+
+FORWARD, BACKWARD, TURN_LEFT, TURN_RIGHT and TROT each take `steps`, 1 to 5 and one unless said: `{forward 3}` walks
+three strides and stands up once, at the end. The driver plays the library's own stride that many times; the motion
+engine waits until the legs are still, however long that is. DRAFT: the gate asks for 0.30 m of room ahead whatever
+the steps, and nothing yet halts a walk when something comes near part way.
+
 ## The day it performs a typed line
 
 Phase C is done when the real dog passes the check live and performs a typed line. With its ranges in the sheet
