@@ -73,9 +73,41 @@ def test_only_so_many_joints_start_together(sheet, monkeypatch):
     assert p.steps[1].ms == p.steps[0].ms - 40
 
 
-def test_a_native_routine_is_run_and_timed_by_its_tempo(sheet):
+def test_a_native_routine_keeps_its_arguments_and_is_not_timed_by_manner(sheet):
     p = plan(sheet, sheet.action("WAVE"), {}, {"times": 3}, Feeling(0, 1))
-    assert p.native == "wave" and p.args == {"times": 3} and p.ms == 600
+    assert p.native == "wave" and p.args == {"times": 3} and p.ms == sheet.action("WAVE").knows.ms  # a guess only
+
+
+class Routine(Body):
+    """A body that plays a routine at its own speed and says, through status(), when it is still at it."""
+
+    def __init__(self, clock, seconds):
+        super().__init__(clock)
+        self.seconds, self.until = seconds, None
+
+    def run(self, native, args=None):
+        super().run(native, args)
+        self.until = self.clock.now() + self.seconds * float((args or {}).get("times", 1))
+
+    def status(self):
+        busy = self.until is not None and self.clock.now() < self.until
+        return type("S", (), {"moving": frozenset({"arm"}) if busy else frozenset()})()
+
+
+def test_a_routine_is_over_when_the_body_says_so_whatever_the_manner_or_its_arguments(sheet):
+    wave = sheet.action("WAVE")
+    for times in (1, 4):
+        clock = StepClock()
+        engine = Engine(sheet, Routine(clock, 0.5), clock)
+        r = engine.play(wave, {"times": times}, Feeling(1, 1))  # a quick manner does not end it sooner
+        assert r.finished and clock.now() == pytest.approx(0.5 * times, abs=0.05)
+
+
+def test_a_routine_that_never_ends_is_cut_short(sheet, monkeypatch):
+    monkeypatch.setattr(motion, "ROUTINE_LONGEST_S", 1.0)
+    clock = StepClock()
+    engine = Engine(sheet, Routine(clock, 1000), clock)
+    assert not engine.play(sheet.action("WAVE")).finished
 
 
 def test_the_engine_plays_moves_at_their_times_and_knows_the_posture_after(sheet):

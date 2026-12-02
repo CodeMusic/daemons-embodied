@@ -6,7 +6,10 @@
 - **Only so many joints start to accelerate together** (`MOVERS`): the rest of a keyframe's joints start a moment
   later, a group at a time, so a small body's supply is not asked for every servo's surge at once.
 - **Manner** (`manner.py`) scales the times by its tempo, and an in-place action's angles from where it started by
-  its size. An action that changes posture keeps its angles: a sit must end sitting.
+  its size. An action that changes posture keeps its angles: a sit must end sitting. **A maker's own routine is
+  played at the driver's own speed**, with the arguments it was given (a walk's steps), so manner does not time it
+  and neither does its record: the engine runs it and waits until the driver's `status().moving` no longer shows its
+  channels. Its record's `knows.ms` is only a guess, used where a body cannot say what it is still doing.
 - **Channels**: `Channels` says which are free; an action waits for every one it uses. Whether the next beat waits
   for it (HOLDS) or not (FLOWS) is the performance's to keep (B-11), from `Running.holds`.
 
@@ -28,6 +31,8 @@ from .manner import EVEN, Feeling
 MOVERS = 4  # DRAFT: joints that may start to accelerate together
 STAGGER_MS = 40  # DRAFT: how much later the next group starts
 STILL_DEG = 0.5  # a joint asked to move less than this is not moving
+ROUTINE_START_S = 0.05  # a routine just run is taken to be under way at least this long, before `moving` is read
+ROUTINE_LONGEST_S = 120.0  # a routine still moving after this is stopped as one that has gone wrong
 
 
 class Moves(Protocol):
@@ -35,6 +40,7 @@ class Moves(Protocol):
 
     def move(self, targets: Mapping[str, float], ms: int) -> None: ...
     def run(self, native: str, args: Mapping[str, float | str] | None = None) -> None: ...
+    # and, where the body has it, status(): its `.moving` says which channels are still at something
 
 
 @dataclass(frozen=True)
@@ -65,8 +71,8 @@ def plan(sheet: Sheet, action: Action, pose: Mapping[str, float], args: Mapping[
     """What an action will send, and when, from a pose, in a manner. Sends nothing."""
     tempo, size = feeling.tempo, feeling.size if action.ends is None else 1.0
     if action.does.form == "native":
-        return Plan(action, native=action.does.native, args=dict(args or {}),
-                    ms=max(1, round(action.knows.ms / tempo)) if action.knows.ms else 0, pose=dict(pose))
+        # the driver plays it at its own speed, with its own arguments: what it took before is only a guess
+        return Plan(action, native=action.does.native, args=dict(args or {}), ms=action.knows.ms, pose=dict(pose))
     if action.does.form != "keyframes":
         return Plan(action, pose=dict(pose))  # it reads a sense, or plays a generator the engine does not have yet
 
@@ -203,7 +209,8 @@ class Engine:
         self.channels.take(action.uses, started, p.ms)
         if p.native is not None:
             self._body.run(p.native, p.args)
-            finished = self._wait(started, p.ms, generation)
+            finished = self._wait_routine(started, p.ms, action.uses, generation)
+            self.channels.take(action.uses, started, round((self._clock.now() - started) * 1000))  # what it took
         else:
             finished = True
             for step in p.steps:
@@ -229,6 +236,28 @@ class Engine:
                 return False
             self._clock.sleep(min(0.02, until - self._clock.now()))
         return not self._stopped(generation)
+
+    def _wait_routine(self, started: float, guess_ms: int, uses: tuple[str, ...],
+                      generation: tuple[int, threading.Event | None]) -> bool:
+        """A maker's routine is over when the driver no longer shows its channels moving; a body that cannot say is
+        given its record's guess. One still moving after ROUTINE_LONGEST_S is cut short as gone wrong."""
+        status = getattr(self._body, "status", None)
+        if status is None:
+            return self._wait(started, guess_ms, generation)
+        if not self._wait(started, ROUTINE_START_S * 1000, generation):
+            return False
+        while True:
+            if self._stopped(generation):
+                return False
+            try:
+                busy = set(status().moving) & set(uses)
+            except Exception:
+                return self._wait(started, guess_ms, generation)
+            if not busy:
+                return True
+            if self._clock.now() - started > ROUTINE_LONGEST_S:
+                return False
+            self._clock.sleep(0.02)
 
     def _stopped(self, generation: tuple[int, threading.Event | None]) -> bool:
         """`generation` is the engine's count of stops when the play began, and the play's own cancel."""
