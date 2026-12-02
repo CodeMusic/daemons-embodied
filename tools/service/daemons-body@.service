@@ -1,0 +1,22 @@
+# B-37: the body program (tools/bodyd.py), as the user named after the @. It holds the hardware, starts settled, and
+# halts and settles when stopped (SIGTERM). What it runs is in its own state folder's service.env, written by
+# tools/service/setup.sh: the wrapper, where the door listens, its port, the driver's options. Nothing here names a
+# network.
+[Unit]
+Description=DAEMONS EMBODIED: the body program
+After=sound.target
+StartLimitIntervalSec=60
+StartLimitBurst=5
+
+[Service]
+User=%i
+WorkingDirectory=/home/%i/daemons-embodied
+EnvironmentFile=/home/%i/.config/daemons-body/service.env
+ExecStart=/usr/bin/python3 -m tools.bodyd wrappers/${WRAPPER} --state /home/%i/.config/daemons-body --host ${HOST} --port ${PORT} $OPTIONS
+KillSignal=SIGTERM
+TimeoutStopSec=15
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

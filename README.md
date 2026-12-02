@@ -12,7 +12,8 @@ its sheet, its driver, its 48 actions and its reflexes, proved on a stand-in for
 the bench. The performance is built and has only met the simulated body: the format's reader (B-6), the repertoire (B-7), the
 gate and STOP (B-8), the motion engine (B-9) and an answer performed as it streams (B-11). The body program runs as a
 service with its own door (B-10): `python3 -m tools.bodyd wrappers/sim --option powered=false`, then
-`curl localhost:4780/body/status`. Run the tests with
+`curl localhost:4780/body/status`; `tools/install.sh <user>@<body> <wrapper>` installs it on a body over SSH, as a
+service that starts with it (B-37). Run the tests with
 `python3 -m pytest` (Python 3.11 or later, `requirements-dev.txt`), see the simulated body with
 `python3 -m wrappers.sim`, and put it through the body check with
 `python3 -m tools.bodycheck wrappers/sim --option powered=false`, then `--live`.

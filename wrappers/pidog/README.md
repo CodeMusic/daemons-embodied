@@ -41,8 +41,9 @@ a network, a user or a key: those are the dog's own, set when its card is made, 
    (`sudo python3 install.py`); pidog (`sudo pip3 install . --break-system-packages`); then robot-hat's
    `sudo bash i2samp.sh` for the speaker, answering y three times, and a restart. I2C and SPI must be on
    (`sudo i2cdetect -y 1` shows the balance sensor at 0x36 and the lights at 0x74).
-5. **This repository on the dog** (it is public, so a plain `git clone` over https) and its `requirements.txt`. Its
-   install as a service is B-37; for the bench, the clone is enough.
+5. **This repository on the dog** (it is public, so a plain `git clone` over https) and its `requirements.txt`. For
+   the bench, the clone is enough. To have the body program start with the dog, from a computer:
+   `tools/install.sh <user>@<the dog> pidog` (B-37).
 6. **Then the check, dry, with the servos' power off**: `python3 -m tools.bodycheck wrappers/pidog`. SunFounder runs
    everything with `sudo`; if the pins refuse an ordinary user, so does this.
 

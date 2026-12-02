@@ -1,0 +1,20 @@
+# B-37: the daemon's turn, a client of the body program's door on this body (the design book, Part 3). A crash in the
+# turn never leaves a servo mid-move: the body program holds the hardware and carries on. The turn is phase D (B-17);
+# tools/service/setup.sh installs this file and enables it only once the turn can be started (turn/__main__.py).
+[Unit]
+Description=DAEMONS EMBODIED: the daemon's turn
+After=daemons-body@%i.service network-online.target sound.target
+Wants=daemons-body@%i.service network-online.target
+
+[Service]
+User=%i
+WorkingDirectory=/home/%i/daemons-embodied
+EnvironmentFile=/home/%i/.config/daemons-body/service.env
+ExecStart=/usr/bin/python3 -m turn --door http://127.0.0.1:${PORT}
+KillSignal=SIGTERM
+TimeoutStopSec=10
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

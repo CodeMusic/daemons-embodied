@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# B-37: the developer's Tailscale, on and off by one command. It is off unless turned on, and nothing in the body
+# program ever needs it or names its addresses.
+#   daemons-tailscale on       start it and join (it asks you to sign in the first time)
+#   daemons-tailscale off      leave and stop it
+#   daemons-tailscale          say whether it is on
+set -euo pipefail
+case ${1:-status} in
+  on)  sudo systemctl start tailscaled && sudo tailscale up ;;
+  off) sudo tailscale down 2>/dev/null || true; sudo systemctl stop tailscaled; echo "Tailscale is off." ;;
+  status)
+    if systemctl is-active --quiet tailscaled; then echo "Tailscale is on."; else echo "Tailscale is off."; fi ;;
+  *) echo "usage: daemons-tailscale [on|off]" >&2; exit 2 ;;
+esac
