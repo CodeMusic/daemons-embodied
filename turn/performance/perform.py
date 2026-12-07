@@ -15,7 +15,8 @@ answer: the turn hands it back to the model as a tool's result, and the model wr
 **Spoken over**, in two stages: a sound that might be speech lowers the voice to a quarter and freezes the idle layer
 (`heard_maybe`); confirmed speech stops the voice, lets an action marked `finish` complete, brings any other to rest,
 drops the beats still waiting and listens (`heard_speech`). A short "mm" or "yes" is not an interruption. "Stop" is
-not one either: it is the reflex, and is the body program's.
+not one either: it is the reflex, and is the body program's. Whoever holds a performer hooks its `halt` to that
+reflex, so that STOP ends the whole answer: nothing after it is said, and nothing after it moves the body.
 
 The performer knows no body. It is handed the actions it may name (records, as the reader takes them), a voice and
 the body program's client, each by what it does.
@@ -32,7 +33,7 @@ from ..words.sayable import sayable
 from .reader import Do, Mood, Reader, Record, Say
 
 DUCKED = 0.25  # the voice's level while a sound might be speech
-# DRAFT: words said over the daemon that are listening, not interrupting.
+# The user's, 2026-12-07: words said over the daemon that are listening, not interrupting.
 BACKCHANNEL = {"mm", "mmm", "mhm", "uh huh", "yes", "yeah", "yep", "ok", "okay", "right", "sure", "oh", "ah", "aha", "hm", "hmm"}
 FLOW_WAIT_S = 30.0  # the longest the end of a performance waits for a flowing action to finish
 
@@ -94,26 +95,26 @@ class Performer:
         self._actions = list(actions)
         self._moods = list(moods)
         self._cut = threading.Event()
-        self._lock = threading.Lock()
+        self._halted = threading.Event()  # STOP: not cleared until the answer it ended is over
 
     # ------------------------------------------------------------------------------------- performing
 
     def perform(self, answer: Iterable[str | tuple[str, Mapping[str, Any]]]) -> Performance:
         """Perform an answer as it streams: each piece is text, or a tool call `(name, args)` made at that point.
         Returns at its end, at an action that asks, or when it is spoken over."""
-        self._cut.clear()
+        self._cut.clear()  # STOP, if it came first, is `_halted` and stands
         reader = Reader(self._actions, self._moods)
         out = Performance()
         flowing: list[Handle] = []
         try:
             for piece in answer:
-                if self._cut.is_set():
+                if self._over():
                     break
                 beats = reader.call(*piece) if isinstance(piece, tuple) else reader.feed(piece)
                 if self._beats(beats, out, flowing):
                     break
             else:
-                if not self._cut.is_set():
+                if not self._over():
                     self._beats(reader.finish(), out, flowing)
             for h in flowing:  # what flowed is remembered once it has run
                 d = h.wait(FLOW_WAIT_S)
@@ -121,14 +122,15 @@ class Performer:
                     out.done.append(d.name)
         finally:
             self._body.speaking(False)
-        out.cut = self._cut.is_set()
+        out.cut = self._over()
+        self._halted.clear()
         out.dropped = list(reader.dropped)
         return out
 
     def _beats(self, beats: list, out: Performance, flowing: list[Handle]) -> bool:
         """Perform some beats in order. True when this part of the answer has ended (asked, or cut)."""
         for beat in beats:
-            if self._cut.is_set():
+            if self._over():
                 return True
             if isinstance(beat, Say):
                 self._body.speaking(True)
@@ -151,7 +153,10 @@ class Performer:
                             return True
                 else:
                     flowing.append(handle)
-        return self._cut.is_set()
+        return self._over()
+
+    def _over(self) -> bool:
+        return self._cut.is_set() or self._halted.is_set()
 
     # -------------------------------------------------------------------------------------- spoken over
 
@@ -175,3 +180,8 @@ class Performer:
         self._body.interrupt()
         self._body.listening(True)
         return True
+
+    def halt(self) -> None:
+        """STOP. The body program has halted the body already: this answer ends here, and its voice is cut."""
+        self._halted.set()
+        self._voice.cut()

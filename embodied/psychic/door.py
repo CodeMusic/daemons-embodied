@@ -103,6 +103,8 @@ class Door:
         self.voice = voice or TimedVoice(program.clock)
         self.daemon = daemon
         self._saying = threading.Lock()
+        self._performer: Any = None  # whoever is performing a line just now
+        program.reflex.hook(self._halt)  # STOP, from any of its sources, ends the line
 
     # --------------------------------------------------------------------------------------------- asking
 
@@ -174,6 +176,7 @@ class Door:
             "resting": p.gate.resting,
             "feeling": plain(p.feeling),
             "saying": self._saying.locked(),
+            "asking": p.gate.asker.question,  # ASK FIRST's open question, or None
         }
 
     def _repertoire(self, _: dict) -> tuple[int, dict]:
@@ -210,8 +213,10 @@ class Door:
         if not self._saying.acquire(blocking=False):
             return 409, {"error": "it is saying something already"}
         try:
-            out = Performer(self.voice, self.program, self.program.repertoire.actions, MOODS).perform([line])
+            self._performer = Performer(self.voice, self.program, self.program.repertoire.actions, MOODS)
+            out = self._performer.perform([line])
         finally:
+            self._performer = None
             self._saying.release()
         return 200, {
             "said": out.said,
@@ -222,12 +227,13 @@ class Door:
         }
 
     def _stop(self, _: dict) -> tuple[int, dict]:
-        try:
-            self.voice.cut()
-        except Exception:
-            pass
         self.program.reflex.pull("phone")
         return 200, {"stopped": True}
+
+    def _halt(self) -> None:
+        performer = self._performer
+        if performer is not None:
+            performer.halt()
 
     # ------------------------------------------------------------------------------------------- serving
 

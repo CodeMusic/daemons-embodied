@@ -93,7 +93,9 @@ class Program:
         self.clock = StepClock()
         self.calls = []
         self.readings = readings or {}
-        self.gate = SimpleNamespace(lifted=lambda: self.calls.append("lifted"))
+        self.asking = False  # whether ASK FIRST has a question open, for a pat to answer
+        self.gate = SimpleNamespace(lifted=lambda: self.calls.append("lifted"),
+                                    asker=SimpleNamespace(answer=lambda yes, by: self.asking and yes and by == "pat"))
         self.reflex = SimpleNamespace(stop=lambda: self.calls.append("stop"), pull=lambda s, settle=True: self.calls.append(f"STOP {s}"))
         self.fall = SimpleNamespace(feel=lambda r: r.get("roll_deg", 0) > 40)
         self.watch = SimpleNamespace(feel=lambda status: self.calls.append("watch"))
@@ -116,6 +118,9 @@ def test_each_reflex_plays_the_actions_its_sheet_names(tmp_path, good, good_acti
     p.calls.clear()
     r.on(Event("PATTED", 0))
     assert p.calls == [f"mood {WARM}", "do WAVE", "do RAISE"]
+    p.calls.clear()
+    p.asking = True
+    assert r.on(Event("PATTED", 0)) == () and p.calls == [f"mood {WARM}"]  # a yes, and not a reflex as well
     p.calls.clear()
     assert r.on(Event("NEAR", 0)) == () and r.risen() == () and p.calls == []  # no reflex named for these
 

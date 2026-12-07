@@ -36,7 +36,7 @@ from embodied.senses.feel import Senses
 
 log = logging.getLogger("bodyd")
 
-PORT = 4780  # DRAFT: the door's port
+PORT = 4780  # the door's port
 KEY_FILE = "key"
 
 

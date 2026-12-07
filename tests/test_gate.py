@@ -268,3 +268,11 @@ def test_room_from_a_range_reading():
     assert room_from({"m": 0.1}) is False
     assert room_from({"m": None}) is True  # nothing in range
     assert room_from(None) is None and room_from({}) is None and room_from({"m": "far"}) is None
+
+
+def test_the_open_question_can_be_read_while_it_is_open():
+    seen = []
+    asker = AskFirst([lambda q: seen.append(asker.question), lambda q: asker.answer(True, "pat")], clock=StepClock())
+    assert asker.question is None
+    assert asker.ask("May I?") is True
+    assert seen == ["May I?"] and asker.question is None

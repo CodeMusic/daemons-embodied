@@ -39,7 +39,7 @@ SAID = {
     "heat": "I am too warm. I am resting.",
 }
 
-HOLD_S = 1.5  # DRAFT: a hand held this long on any pad is STOP; shorter is a pat
+HOLD_S = 1.5  # a hand held this long on any pad is STOP; shorter is a pat
 LOW_PERCENT, EMPTY_PERCENT = 20.0, 5.0  # DRAFT, for a body whose sheet gives no cell voltages
 CHARGED_V = 0.2  # back above low by this much, the cell is no longer low
 COOLED_C = 5.0  # back below warm by this much, the body has cooled
@@ -70,8 +70,9 @@ class Reflex:
         self.pulls: list[tuple[float, str]] = []  # when, and by what
 
     def hook(self, fn: Callable[[], None]) -> None:
-        """Another thing to drop or cut on STOP (the performance's queue, the voice)."""
-        self._hooks.append(fn)
+        """Another thing to drop or cut on STOP (a performance, the voice). It goes first: what hands out beats is
+        ended before the beats it has handed out are dropped."""
+        self._hooks.insert(0, fn)
 
     def stop(self) -> None:
         """Halt every channel, drop what is queued, cut speech, refuse what was being asked. Does not settle."""

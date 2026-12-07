@@ -15,7 +15,7 @@ from dataclasses import dataclass
 
 from ..driver import Manner as Lights
 
-# DRAFT: the moods a beat may name, as valence and arousal.
+# The moods a beat may name (the user's, 2026-12-07), as valence and arousal.
 MOODS: dict[str, tuple[float, float]] = {
     "CALM": (0.4, -0.6),
     "GLAD": (0.7, 0.2),

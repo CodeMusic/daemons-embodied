@@ -49,11 +49,11 @@ HANDS = ("sends", "spends", "deletes", "moves")  # reach outside the body: alway
 IN_PLACE = ("gesture", "sound", "asks")  # what a body resting from the heat may still do
 ASK_FOR_S = 10.0  # silence this long is a no
 
-# DRAFT, until the user sets them: the hours a sound is not made, and how much room ahead counts as room to walk.
+# The user's, 2026-12-07: the hours a sound is not made, and how much room ahead counts as room to walk.
 QUIET_HOURS = (daytime(22, 0), daytime(7, 0))
 ROOM_M = 0.30
 
-# DRAFT: the words of each question, said aloud and shown on the phone. `{says}` is the action's own line.
+# The words of each question (the user's, 2026-12-07), said aloud and shown on the phone. `{says}` is the action's own line.
 QUESTIONS = {
     "untrusted": "May I try something new? I would {says}.",
     "travel": "I cannot see the way ahead. May I walk?",
@@ -151,6 +151,7 @@ class AskFirst:
         self._lock = threading.Lock()
         self._open = False
         self._answer: bool | None = None
+        self.question: str | None = None  # the open question's words, for whoever shows it
         self.by: str | None = None  # who answered the last question, or None for silence
 
     def answer(self, yes: bool, by: str) -> bool:
@@ -170,7 +171,7 @@ class AskFirst:
         with self._lock:
             if self._open:
                 return False
-            self._open, self._answer, self.by = True, None, None
+            self._open, self._answer, self.by, self.question = True, None, None, question
         try:
             for tell in self._tell:
                 try:
@@ -187,7 +188,7 @@ class AskFirst:
                 self._clock.sleep(0.05)
         finally:
             with self._lock:
-                self._open = False
+                self._open, self.question = False, None
 
 
 class Gate:

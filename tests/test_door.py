@@ -228,3 +228,38 @@ def test_no_house_without_a_state_folder_for_its_key():
 def test_main_runs_until_it_is_told_to_stop(tmp_path):
     w = bodies.without_hardware()[0]
     assert bodyd.main([str(w.folder), "--state", str(tmp_path / "s"), "--port", "0"], wait=lambda done: None) == 0
+
+
+# --------------------------------------------------------------------------------- STOP, in the middle of a line
+
+
+class StoppedAtItsFirstWords:
+    """A voice: while its first sentence is being said, a hand is held on the body."""
+
+    def __init__(self, program):
+        self.program, self.said, self.cuts = program, [], 0
+
+    def say(self, text):
+        self.said.append(text)
+        if len(self.said) == 1:
+            self.program.reflex.pull("touch")
+        return text
+
+    def duck(self, level):
+        pass
+
+    def cut(self):
+        self.cuts += 1
+
+
+def test_stop_ends_the_whole_line_not_only_the_beat_it_came_in(body):
+    held, flowing = _held_and_flowing(body.repertoire)
+    voice = StoppedAtItsFirstWords(body)
+    door = Door(body, voice=voice)
+    status, out = post(door, "/body/say", {"line": f"One. {{{held.name}}} Two. {{{flowing.name}}} Three."})
+    assert status == 200 and out["cut"]
+    assert voice.said == ["One."] and voice.cuts == 1  # speech is cut by STOP from any source
+    assert out["done"] == [] and body.gate.log.recent == []  # and nothing after it moves the body
+    assert body.engine.posture == body.sheet.settle
+    status, out = post(door, "/body/say", {"line": f"Again. {{{held.name}}}"})  # the next line is performed
+    assert out["said"] == ["Again."] and out["done"] == [held.name] and not out["cut"]

@@ -2,7 +2,8 @@
 
     PICKED_UP   ROAM turns itself off, every channel halts and what was queued is dropped; then its `picked_up`
     PUT_DOWN    its `put_down`
-    PATTED      the lights warm (a glad manner); then its `patted`
+    PATTED      the lights warm (a glad manner); then its `patted`. While ASK FIRST has a question open a pat is its
+                yes instead, and brings no action of its own
     FELL        the fall reflex has stopped it and settled it once level; then its `fell` (it rises)
 
 Which actions answer each is the body's own, named in its sheet's `reflexes` (RoverByteOS wrote the first three and
@@ -42,6 +43,8 @@ class Reflexes:
                 p.mood(WARM)
             except Exception:
                 log.exception("the lights could not warm")
+            if p.gate.asker.answer(True, "pat"):
+                return ()
             return self._play("patted")
         return ()
 
