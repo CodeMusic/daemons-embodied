@@ -263,3 +263,11 @@ def test_stop_ends_the_whole_line_not_only_the_beat_it_came_in(body):
     assert body.engine.posture == body.sheet.settle
     status, out = post(door, "/body/say", {"line": f"Again. {{{held.name}}}"})  # the next line is performed
     assert out["said"] == ["Again."] and out["done"] == [held.name] and not out["cut"]
+
+
+def test_after_stop_the_body_is_still_until_an_action_runs(body):
+    _, flowing = _held_and_flowing(body.repertoire)
+    assert not body.still
+    body.reflex.pull("phone")
+    assert body.still
+    assert body.do(flowing.name).wait(5).ran and not body.still

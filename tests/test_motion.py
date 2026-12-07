@@ -4,6 +4,7 @@ channels, the idle layer."""
 from __future__ import annotations
 
 import threading
+from types import SimpleNamespace
 
 import pytest
 
@@ -12,7 +13,7 @@ from conftest import write_body
 from embodied import sheet as sheets
 from embodied.basal_ganglia.repertoire import Repertoire
 from embodied.cerebellum import motion
-from embodied.cerebellum.idle import Idle
+from embodied.cerebellum.idle import Idle, Layer
 from embodied.cerebellum.manner import EVEN, Feeling, mood
 from embodied.cerebellum.motion import Channels, Engine, plan
 from embodied.clock import StepClock
@@ -218,3 +219,60 @@ def test_it_breathes_sways_as_it_speaks_glances_and_freezes_to_listen(headed):
     assert idle.targets(0.4, {}, busy={"head"}) == {}  # it yields to an action on the channel
     idle.listening = True
     assert idle.targets(0.4, {}) == {}
+
+
+# ------------------------------------------------------------------------------------ the idle layer, running
+
+
+@pytest.fixture
+def living(headed):
+    clock = StepClock(1.0)
+    body = Body(clock)
+    engine = Engine(headed, body, clock)
+    p = SimpleNamespace(sheet=headed, body=body, clock=clock, engine=engine, idle=Idle(headed), still=False,
+                        feeling=EVEN, gate=SimpleNamespace(resting=False, low_cell=False))
+    return p, Layer(p)
+
+
+def ticks(p, layer, n):
+    out = []
+    for _ in range(n):
+        out.append(layer.tick())
+        p.clock.sleep(0.1)
+    return [s for s in out if s]
+
+
+def test_the_idle_layer_moves_the_body_and_leaves_its_pose_alone(living):
+    p, layer = living
+    before = dict(p.engine.pose)
+    sent = ticks(p, layer, 40)
+    assert sent and all(set(s) == {"nod"} and abs(s["nod"] - before["nod"]) <= 2.7 for s in sent)
+    assert p.engine.pose == before  # a breath is never where the next breath is measured from
+
+
+def test_the_idle_layer_is_still_after_stop_while_resting_and_while_it_listens(living):
+    p, layer = living
+    for where, what in ((p, "still"), (p.gate, "resting"), (p.gate, "low_cell"), (p.idle, "listening")):
+        setattr(where, what, True)
+        assert ticks(p, layer, 10) == []
+        setattr(where, what, False)
+    assert ticks(p, layer, 10)
+
+
+def test_the_idle_layer_yields_to_an_action_on_its_channel(living):
+    p, layer = living
+    p.engine._playing.append(("head",))
+    assert ticks(p, layer, 10) == []
+
+
+def test_it_looks_toward_a_sound_no_quicker_than_it_should_and_looks_back(living):
+    p, layer = living
+    rest = p.engine.pose["turn"]
+    layer.notice(SimpleNamespace(name="HEARD", detail={"deg": 340}))  # a bearing all the way round is to one side
+    start = p.clock.now()
+    assert layer.tick()["turn"] == -20
+    assert layer.tick() == {}  # still on its way
+    assert layer._again - start >= 20 / 60 - 0.01
+    assert p.engine.idled["turn"] == -20
+    ticks(p, layer, 40)
+    assert p.idle.toward is None and "turn" not in p.engine.idled and p.engine.pose["turn"] == rest

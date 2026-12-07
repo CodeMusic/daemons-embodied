@@ -28,6 +28,7 @@ from typing import Any, Callable, Mapping
 
 from embodied import wrapper
 from embodied.basal_ganglia.repertoire import Ledger, Repertoire
+from embodied.cerebellum.idle import Layer
 from embodied.clock import Clock
 from embodied.driver import Checked
 from embodied.program import BodyProgram
@@ -61,6 +62,7 @@ class Service:
     server: Any
     senses: Senses
     driver: Any
+    idle: Layer | None = None
 
     @property
     def address(self) -> tuple[str, int]:
@@ -73,6 +75,8 @@ class Service:
             self.server.server_close()
         finally:
             self.senses.close()
+            if self.idle is not None:
+                self.idle.close()
             try:
                 self.program.reflex.stop()
                 self.program.settle()
@@ -82,7 +86,7 @@ class Service:
 
 def start(folder: str | Path, state: str | Path | None = None, host: str = "127.0.0.1", port: int = PORT,
           options: Mapping[str, Any] | None = None, clock: Clock | None = None, daemon: str | None = None,
-          senses: bool = True) -> Service:
+          senses: bool = True, idle: bool = False) -> Service:
     """Bring the body program up: wrapper, repertoire, driver connected and settled, senses, door."""
     w = wrapper.load(folder)
     state = Path(state).expanduser() if state is not None else None
@@ -102,15 +106,18 @@ def start(folder: str | Path, state: str | Path | None = None, host: str = "127.
     body.connect()
     try:
         program.settle()  # it starts settled, whatever it was doing when it last stopped
-        feel = Senses(program, clock)
+        layer = Layer(program) if idle else None
+        feel = Senses(program, clock, heard=layer.notice if layer else None)
         if senses:
             feel.start()
         door = Door(program, key=key, daemon=daemon)
         server = door.serve(host, port)
+        if layer is not None:
+            layer.start()
     except BaseException:
         body.close()
         raise
-    return Service(program, door, server, feel, body)
+    return Service(program, door, server, feel, body, layer)
 
 
 def main(argv: list[str] | None = None, wait: Callable[[threading.Event], None] | None = None) -> int:
@@ -120,6 +127,8 @@ def main(argv: list[str] | None = None, wait: Callable[[threading.Event], None] 
     parser.add_argument("--host", default="127.0.0.1", help="where the door listens; this computer by default")
     parser.add_argument("--port", type=int, default=PORT)
     parser.add_argument("--daemon", help="the name of who is in the body, if anyone")
+    parser.add_argument("--idle", action="store_true",
+                        help="the idle layer: breathing, a glance, a sway (off until a body has been on the bench)")
     parser.add_argument("--option", action="append", default=[], metavar="KEY=VALUE",
                         help="an option of this body's own driver")
     args = parser.parse_args(argv)
@@ -130,7 +139,7 @@ def main(argv: list[str] | None = None, wait: Callable[[threading.Event], None] 
             parser.error(f"an option is KEY=VALUE, and '{pair}' is not")
         options[k] = v
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(message)s")
-    service = start(args.wrapper, args.state, args.host, args.port, options, daemon=args.daemon)
+    service = start(args.wrapper, args.state, args.host, args.port, options, daemon=args.daemon, idle=args.idle)
     host, port = service.address
     log.info("the body is settled; its door is at http://%s:%d/body/status", host, port)
     done = threading.Event()

@@ -86,6 +86,7 @@ class BodyProgram:
         self.gate = Gate(sheet, repertoire, asker or AskFirst(clock=self.clock), GateLog(log_path), **gate_options)
         self.engine = Engine(sheet, body, self.clock)
         self.idle = Idle(sheet)
+        self.still = False  # after STOP, until an action runs: no idle movement
         self.reflex = Reflex(self, hooks=[self._drop_all], tell=tell, asker=self.gate.asker, clock=self.clock)
         self.fall = Fall(sheet, self.reflex.as_source("fall"))
         self.watch = Watch(sheet, self.reflex, self.gate)
@@ -99,6 +100,7 @@ class BodyProgram:
     # ---------------------------------------------------------------- what the reflex holds (Halts)
 
     def stop(self) -> None:
+        self.still = True
         self.body.stop()  # the driver first, then everything that would move it again
 
     def settle(self) -> None:
@@ -195,6 +197,7 @@ class BodyProgram:
                 handle._end(Done(handle.name, False, passage.outcome if not passage.runs else "cut"))
                 return
             v = passage.verdict
+            self.still = False
             for step in v.way:
                 r = self.engine.play(step, {}, self.feeling, handle.cancel)
                 if not r.finished:

@@ -161,8 +161,17 @@ class Engine:
         if settle is not None:
             self.pose.update({k: float(v) for k, v in settle.pose.items()})
         self.posture = sheet.settle  # the posture the body is in, as far as the engine knows
+        self.idled: dict[str, float] = {}  # where the idle layer has left a joint, when that is not its pose
+        self.idle_lock = threading.Lock()  # an idle move and the start of an action, one at a time; never STOP's
+        self._playing: list[tuple[str, ...]] = []
         self._generation = 0
         self._lock = threading.Lock()
+
+    @property
+    def playing(self) -> set[str]:
+        """The channels an action is at just now."""
+        with self._lock:
+            return {c for uses in self._playing for c in uses}
 
     def stop(self) -> None:
         """End every play between one move and the next, and free every channel. Safe from any thread."""
@@ -173,6 +182,7 @@ class Engine:
     def settled(self) -> None:
         """The body has gone to its settle posture (the brainstem settled it): the engine knows where it is."""
         self.posture = self.sheet.settle
+        self.idled.clear()
         settle = self.sheet.posture(self.sheet.settle)
         if settle is not None:
             self.pose.update({k: float(v) for k, v in settle.pose.items()})
@@ -189,10 +199,11 @@ class Engine:
                 targets[j.id] = float(posture.pose[j.id])
         if not targets:
             return
-        ms = max(1, max(math.ceil(abs(a - self.pose.get(id, a)) / self.sheet.joint(id).top_speed * 1000)
+        here = {**self.pose, **self.idled}
+        ms = max(1, max(math.ceil(abs(a - here.get(id, a)) / self.sheet.joint(id).top_speed * 1000)
                         if self.sheet.joint(id).top_speed > 0 else 1 for id, a in targets.items()))
         self._body.move(targets, max(ms, 300))
-        self.pose.update(targets)
+        self._moved(targets)
 
     def play(self, action: Action, args: Mapping[str, Any] | None = None, feeling: Feeling | None = None,
              cancel: threading.Event | None = None) -> Running:
@@ -200,11 +211,26 @@ class Engine:
         (an answer spoken over); `stop()` ends every play."""
         with self._lock:
             generation = (self._generation, cancel)
-        p = plan(self.sheet, action, self.pose, args, feeling or self.feeling)
+        p = plan(self.sheet, action, {**self.pose, **self.idled}, args, feeling or self.feeling)
         while self._clock.now() < self.channels.free_at(action.uses):
             if self._stopped(generation):
                 return Running(p, self._clock.now(), False)
             self._clock.sleep(min(0.02, self.channels.free_at(action.uses) - self._clock.now()))
+        with self.idle_lock:
+            with self._lock:
+                self._playing.append(action.uses)
+        try:
+            return self._perform(p, action, generation)
+        finally:
+            with self._lock:
+                self._playing.remove(action.uses)
+
+    def _moved(self, targets: Mapping[str, float]) -> None:
+        self.pose.update(targets)
+        for id in targets:
+            self.idled.pop(id, None)
+
+    def _perform(self, p: Plan, action: Action, generation: tuple[int, threading.Event | None]) -> Running:
         started = self._clock.now()
         self.channels.take(action.uses, started, p.ms)
         if p.native is not None:
@@ -218,7 +244,7 @@ class Engine:
                     finished = False
                     break
                 self._body.move(dict(step.targets), step.ms)
-                self.pose.update(step.targets)
+                self._moved(step.targets)
             if finished:
                 finished = self._wait(started, p.ms, generation)
         if finished:
@@ -226,7 +252,8 @@ class Engine:
             if p.native is not None:  # a routine of the maker's: where it leaves the joints is its posture's pose
                 ends = self.sheet.posture(self.posture)
                 if ends is not None:
-                    self.pose.update({k: float(v) for k, v in ends.pose.items()})
+                    self._moved({k: float(v) for k, v in ends.pose.items()
+                                 if self.sheet.joint(k).channel in action.uses or k not in self.idled})
         return Running(p, started, finished)
 
     def _wait(self, started: float, at_ms: float, generation: tuple[int, threading.Event | None]) -> bool:
