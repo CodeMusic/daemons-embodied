@@ -184,7 +184,7 @@ class Driver(BaseDriver):
         self._ear: Any = None
         self._parts: dict[str, bool] = {}
 
-    # ------------------------------------------------------------------------------------- the ten calls
+    # ------------------------------------------------------------------------------------- the eleven calls
 
     def connect(self) -> None:
         with self._held():

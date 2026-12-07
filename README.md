@@ -4,7 +4,7 @@
 sits or walks to you, because those movements are part of what it said. One body program for many bodies, and one
 small wrapper for each kind of body. The first body is the SunFounder PiDog.
 
-**Its foundations are built, and no robot has moved yet.** The sheet and the driver's ten calls (B-2), a simulated
+**Its foundations are built, and no robot has moved yet.** The sheet and the driver's eleven calls (B-2), a simulated
 body that draws itself in a browser page (B-3), the body check, the one test a wrapper must pass (B-4), and the
 wrapper to copy with [the page on adding a body](docs/adding-a-body.md) (B-5) are here, with their tests. **The
 PiDog's wrapper is written and has not met the dog** ([wrappers/pidog](wrappers/pidog/README.md), B-13 and B-14):

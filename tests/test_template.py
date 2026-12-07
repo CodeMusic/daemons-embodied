@@ -43,7 +43,7 @@ def test_the_template_reads_and_loads_on_any_computer():
     assert issubclass(w.driver_class, BaseDriver)
     assert w.driver_class.hardware  # it stands for a real body: the tests never take it for one they can run
     driver = w.driver()
-    assert [call for call in CALLS if not offers(driver, call)] == []  # each of the ten is there to be written
+    assert [call for call in CALLS if not offers(driver, call)] == []  # each of the eleven is there to be written
     assert not offers(driver, "command")
 
 

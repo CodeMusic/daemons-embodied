@@ -7,7 +7,7 @@
 |---|---|---|
 | `embodied/` | the body program: the one process that holds the hardware | B-2 (2026-11-25) |
 | `embodied/sheet.py` | the sheet, read and checked: joints, senses by kind, voice, lights, postures, limits, lengths, the actions' records | B-2 |
-| `embodied/driver.py` | the driver's ten calls (`BaseDriver`), and `Checked`, the body program's hold on a driver: every name and number checked against the sheet, and no `command` | B-2 |
+| `embodied/driver.py` | the driver's eleven calls (`BaseDriver`), and `Checked`, the body program's hold on a driver: every name and number checked against the sheet, and no `command` | B-2 |
 | `embodied/wrapper.py` | loading a wrapper's folder: its sheet, then its `Driver` | B-2 |
 | `embodied/clock.py` | time that can be handed in, so what is timed can be tested | B-2 |
 | `embodied/program.py` | the body program's inside: a DO beat through the gate and on to the motion engine on a thread of its own, in the order the beats came; an action that asks reads its sense; STOP drops and settles; an answer spoken over lets a must-finish action complete and brings any other to rest. Its door is `psychic/door.py` (B-10) | B-11 (2026-11-30) |

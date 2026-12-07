@@ -1,4 +1,4 @@
-"""The driver: the ten calls that reach a body's servos, senses, speaker and lights (the design book, Part 4).
+"""The driver: the eleven calls that reach a body's servos, senses, speaker and lights (the design book, Part 4).
 
 A wrapper's `driver.py` holds one class, `Driver`, built on `BaseDriver`. A body implements the calls it has.
 
@@ -39,7 +39,7 @@ from typing import Any, Mapping, Protocol, runtime_checkable
 from .sheet import Refused, Sheet
 
 ALWAYS = ("connect", "close", "status", "stop", "settle")
-CALLS = ALWAYS + ("move", "run", "sense", "play", "hear", "light")  # ten rows of the book's table
+CALLS = ALWAYS + ("move", "run", "sense", "play", "hear", "light")  # eleven, in nine rows of the book's table
 
 RHYTHMS = ("steady", "breathe", "pulse", "dark")
 

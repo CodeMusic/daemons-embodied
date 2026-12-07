@@ -10,7 +10,7 @@ built and tested against it, with no robot on the desk. **It cannot say whether 
 |---|---|
 | `sheet.yaml` | twelve joints on three channels, six senses, a voice, eleven lights, three postures |
 | `actions/` | the ten actions it comes with |
-| `driver.py` | the ten calls, and the WORLD: what a hand does to a body (tip it, pat it, switch its servo power) |
+| `driver.py` | the eleven calls, and the WORLD: what a hand does to a body (tip it, pat it, switch its servo power) |
 | `figure.py` | the stick figure, worked out from the sheet's lengths |
 | `page.py`, `page.html` | the page it draws itself on, answering this computer only |
 

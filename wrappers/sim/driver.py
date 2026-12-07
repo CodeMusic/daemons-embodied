@@ -82,7 +82,7 @@ class Driver(BaseDriver):
         cell = sheet.sense_of("cell")
         self._cell = (cell.params["full_v"] - 0.3, now) if cell else None
 
-    # ------------------------------------------------------------------------------------- the ten calls
+    # ------------------------------------------------------------------------------------- the eleven calls
 
     def connect(self) -> None:
         with self._held():

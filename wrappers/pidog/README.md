@@ -11,7 +11,7 @@ bench proves it (B-12), and until then its ranges are not measured.
 |---|---|
 | `sheet.yaml` | twelve joints on three channels, seven senses (the seventh its processor's heat), a voice, eleven lights, its postures, its reflexes (lifted it flies, wags and whoops, set down it stands, patted it nods and wags, risen after a fall it stands) and its frame: the library's leg model as links, so its head has a glance, a sway and a breath |
 | `actions/` | the 48 actions it comes with (B-14): SunFounder's, the user's own from RoverByteOS, and three that ask, under one set of names; and FLY, RoverByteOS's pose for when it is lifted (B-15) |
-| `driver.py` | the ten calls, through the library: its own motion loop, its own timing, its own stop |
+| `driver.py` | the eleven calls, through the library: its own motion loop, its own timing, its own stop |
 | `standin.py` | a stand-in for the library, and the WORLD a hand makes for it (tip it, pat it, a sound from one side) |
 | `test_pidog.py` | each of the library's traps, proved covered on the stand-in |
 
