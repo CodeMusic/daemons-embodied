@@ -16,6 +16,7 @@ from __future__ import annotations
 import logging
 from typing import Any
 
+from ..basal_ganglia.keys import REFLEX
 from ..senses.events import Event
 
 log = logging.getLogger(__name__)
@@ -54,7 +55,7 @@ class Reflexes:
 
     def _play(self, reflex: str) -> tuple[Any, ...]:
         names = self._program.sheet.reflexes.get(reflex, ())
-        handles = tuple(self._program.do(name, {}, written=f"(reflex: {reflex})") for name in names)
+        handles = tuple(self._program.do(name, {}, written=f"(reflex: {reflex})", by=REFLEX) for name in names)
         if handles:
             self.done.append((reflex, handles))
         return handles

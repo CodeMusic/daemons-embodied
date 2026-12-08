@@ -14,6 +14,10 @@ folder, never in the repository. **`stop` alone needs no key**: anyone in the ro
 Nothing a caller sends reaches the driver: a name and its arguments go to the gate, a line to the reader, and both
 are checked there as a model's words are. A request's body is at most `MAX_BODY` bytes of JSON.
 
+**Whose words they are**: do and say take `"by": "person"` from a caller passing on what a person typed, tapped or
+said outright. Without it they are a model's, and two minds must agree to each action (B-40); `"asked"` is what was
+said to the daemon, for them to read. The field is the caller's own code's to set: no model's words reach it.
+
 `Door.answer` is the whole of it, with no network, so it can be tested; `serve` puts it on a port.
 """
 
@@ -30,6 +34,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any, Mapping
 
+from ..basal_ganglia.keys import MODEL, PERSON
 from ..cerebellum.manner import MOODS
 from ..clock import Clock
 
@@ -146,6 +151,10 @@ class Door:
                 return 400, {"error": "the body of a request is JSON"}
             if not isinstance(data, dict):
                 return 400, {"error": "the body of a request is a JSON object"}
+            if data.get("by", MODEL) not in (MODEL, PERSON):
+                return 400, {"error": "'by' is model or person"}
+            if not isinstance(data.get("asked", ""), str) or len(data.get("asked", "")) > 2000:
+                return 400, {"error": "'asked' is what was said to it"}
             return route(data)
         return route({})
 
@@ -175,6 +184,7 @@ class Door:
             "low_cell": p.gate.low_cell,
             "resting": p.gate.resting,
             "feeling": plain(p.feeling),
+            "minds": p.gate.keys.held,  # are there two to agree with what a model proposes?
             "saying": self._saying.locked(),
             "asking": p.gate.asker.question,  # ASK FIRST's open question, or None
         }
@@ -198,7 +208,8 @@ class Door:
             for k, v in args.items()
         ):
             return 400, {"error": "'args' is a table of names and numbers or words"}
-        handle = self.program.do(name, args, written=f"{name} {args}" if args else name)
+        handle = self.program.do(name, args, written=f"{name} {args}" if args else name,
+                                 by=data.get("by", MODEL), asked=data.get("asked", ""))
         done = handle.wait(WAIT_S)
         if done is None:
             return 202, {"name": handle.name, "outcome": "still going"}
@@ -213,7 +224,8 @@ class Door:
         if not self._saying.acquire(blocking=False):
             return 409, {"error": "it is saying something already"}
         try:
-            self._performer = Performer(self.voice, self.program, self.program.repertoire.actions, MOODS)
+            self._performer = Performer(self.voice, self.program, self.program.repertoire.actions, MOODS,
+                                        by=data.get("by", MODEL), asked=data.get("asked", ""))
             out = self._performer.perform([line])
         finally:
             self._performer = None

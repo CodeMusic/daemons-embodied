@@ -42,7 +42,8 @@ def key():
     return secrets.token_urlsafe(16)  # made for the test, never written down
 
 
-def post(door, path, data, client=HOME, headers=None):
+def post(door, path, data, client=HOME, headers=None, by="person"):
+    data = {"by": by, **data} if by else data
     return door.answer("POST", path, client, headers or {}, json.dumps(data).encode())
 
 
@@ -175,7 +176,7 @@ def test_the_door_on_a_port(body):
         host, port = server.server_address[:2]
         with urllib.request.urlopen(f"http://{host}:{port}/body/status", timeout=5) as r:
             assert json.loads(r.read())["posture"] == body.sheet.settle
-        req = urllib.request.Request(f"http://{host}:{port}/body/do", data=json.dumps({"name": held.name}).encode(),
+        req = urllib.request.Request(f"http://{host}:{port}/body/do", data=json.dumps({"name": held.name, "by": "person"}).encode(),
                                      headers={"Content-Type": "application/json"}, method="POST")
         with urllib.request.urlopen(req, timeout=10) as r:
             assert json.loads(r.read())["ran"]
@@ -198,7 +199,7 @@ def test_the_service_starts_settled_and_closes_settled(tmp_path):
         assert service.program.engine.posture == w.sheet.settle
         assert not (tmp_path / "state" / bodyd.KEY_FILE).exists()  # this computer only: no key is made
         held, _ = _held_and_flowing(service.program.repertoire)
-        assert service.program.do(held.name).wait(10).ran
+        assert service.program.do(held.name, by="person").wait(10).ran
     finally:
         service.close()
     assert service.program.engine.posture == w.sheet.settle
@@ -270,4 +271,4 @@ def test_after_stop_the_body_is_still_until_an_action_runs(body):
     assert not body.still
     body.reflex.pull("phone")
     assert body.still
-    assert body.do(flowing.name).wait(5).ran and not body.still
+    assert body.do(flowing.name, by="person").wait(5).ran and not body.still

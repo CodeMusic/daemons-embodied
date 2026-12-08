@@ -78,7 +78,7 @@ def made(tmp_path, good, good_actions):
 
 def test_an_unknown_name_is_dropped_and_logged(made):
     gate = made()
-    p = gate.passes("FLY", written="{fly}")
+    p = gate.passes("FLY", written="{fly}", by="person")
     assert not p.runs and p.outcome == DROPPED and p.verdict.why == "it is not in the repertoire"
     assert gate.log.recent[-1]["outcome"] == "dropped" and gate.log.recent[-1]["written"] == "{fly}"
 
@@ -206,7 +206,7 @@ def test_a_pose_outside_a_joints_range_is_dropped(made, good_actions):
 
 def test_ask_first_is_said_and_a_yes_lets_it_run(made):
     gate = made(answer=True)
-    p = gate.passes("SPIN")
+    p = gate.passes("SPIN", by="person")
     assert p.runs and p.outcome == ALLOWED and gate.asker.by == "voice"
     assert gate.told == ["May I try something new? I would do spin."]
     assert gate.log.recent[-1]["outcome"] == "asked and allowed"
@@ -214,7 +214,7 @@ def test_ask_first_is_said_and_a_yes_lets_it_run(made):
 
 def test_a_no_is_refused(made):
     gate = made(answer=False)
-    p = gate.passes("SPIN")
+    p = gate.passes("SPIN", by="person")
     assert not p.runs and p.outcome == REFUSED
 
 
@@ -255,9 +255,9 @@ def test_a_failing_phone_does_not_stop_the_voice_asking():
 def test_every_beat_is_logged_with_its_outcome_in_a_file(made, tmp_path):
     gate = made()
     gate.log = GateLog(tmp_path / "state" / "gate.jsonl")
-    gate.passes("RAISE")
-    gate.passes("FLY")
-    gate.passes("WALK", room=True)
+    gate.passes("RAISE", by="person")
+    gate.passes("FLY", by="person")
+    gate.passes("WALK", room=True, by="person")
     lines = [json.loads(l) for l in (tmp_path / "state" / "gate.jsonl").read_text().splitlines()]
     assert [(l["name"], l["outcome"]) for l in lines] == [("RAISE", GONE), ("FLY", "dropped"), ("WALK", "dropped")]
     assert lines[2]["why"] == "ROAM is off"

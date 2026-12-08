@@ -101,7 +101,8 @@ class Program:
         self.watch = SimpleNamespace(feel=lambda status: self.calls.append("watch"))
         self.body = SimpleNamespace(sense=lambda name: self.readings[name], status=lambda: "a status")
 
-    def do(self, name, args, written=""):
+    def do(self, name, args, written="", by="model"):
+        assert by == "reflex"  # a reflex waits for no mind
         self.calls.append(f"do {name}")
         return name
 

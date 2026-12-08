@@ -506,7 +506,7 @@ def performer(prog):
     from turn.performance.perform import Performer
 
     voice = SpokenAloud()
-    return Performer(voice, prog, W.sheet.actions), voice
+    return Performer(voice, prog, W.sheet.actions, by="person"), voice
 
 
 def test_it_performs_a_typed_line_in_order(program):

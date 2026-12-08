@@ -60,7 +60,8 @@ class Handle(Protocol):
 class Body(Protocol):
     """The body program, as its client sees it."""
 
-    def do(self, name: str, args: Mapping[str, Any] | None = None, written: str = "") -> Handle: ...
+    def do(self, name: str, args: Mapping[str, Any] | None = None, written: str = "", by: str = "model",
+           asked: str = "") -> Handle: ...
     def mood(self, word: str) -> None: ...
     def interrupt(self) -> None: ...
     def listening(self, on: bool) -> None: ...
@@ -89,7 +90,11 @@ def backchannel(text: str) -> bool:
 
 
 class Performer:
-    def __init__(self, voice: Voice, body: Body, actions: Iterable[Record], moods: Iterable[str] = ()):
+    def __init__(self, voice: Voice, body: Body, actions: Iterable[Record], moods: Iterable[str] = (),
+                 by: str = "model", asked: str = ""):
+        """`by` is whose words these are: a model's, unless a person typed them. `asked` is what was said to the
+        daemon, for the two minds that must agree with what a model proposes (B-40)."""
+        self._by, self._asked = by, asked
         self._voice = voice
         self._body = body
         self._actions = list(actions)
@@ -143,7 +148,7 @@ class Performer:
             elif isinstance(beat, Mood):
                 self._body.mood(beat.word)
             elif isinstance(beat, Do):
-                handle = self._body.do(beat.name, beat.args, beat.written)
+                handle = self._body.do(beat.name, beat.args, beat.written, by=self._by, asked=self._asked)
                 if handle.holds or handle.asks:
                     d = handle.wait()
                     if d is not None and d.ran:

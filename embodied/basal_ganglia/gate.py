@@ -1,9 +1,10 @@
-"""The gate: the four questions every DO beat is asked before the body moves (the design book, Part 5).
+"""The gate: the questions every DO beat is asked before the body moves (the design book, Part 5).
 
     1  KNOWN?          is it in the repertoire, with arguments that fit?
     2  FROM HERE?      is the body in a posture it starts from? if not, is there a way there?
     3  ALLOWED?        its class, against where the body is and the hour
     4  WITHIN LIMITS?  every pose it names inside every joint's range (the motion engine holds the rest)
+    5  AGREED?         only of what a model proposes: do two independent minds both say yes? (`keys.py`, B-40)
 
 Question 3 turns on the action's class:
 
@@ -32,13 +33,14 @@ from __future__ import annotations
 
 import json
 import threading
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import datetime, time as daytime, timezone
 from pathlib import Path
 from typing import Any, Callable, Iterable, Mapping
 
 from ..clock import Clock
 from ..sheet import Action, Refused, Sheet
+from .keys import MODEL, PERSON, REFLEX, Proposal, TwoKeys
 from .repertoire import Repertoire
 
 GO, ASK, NO_GO, DROPPED = "go", "ask", "no-go", "dropped"
@@ -200,12 +202,14 @@ class Gate:
         log: GateLog | None = None,
         quiet_hours: tuple[daytime, daytime] | None = QUIET_HOURS,
         wall: Callable[[], datetime] | None = None,
+        keys: TwoKeys | None = None,
     ):
         """`wall` is the time of day, handed in so the hour can be tested; the body's own clock by default."""
         self.sheet = sheet
         self.repertoire = repertoire
         self.asker = asker or AskFirst()
         self.log = log or GateLog()
+        self.keys = keys or TwoKeys()  # with no minds, nothing a model proposes is agreed to
         self.quiet_hours = quiet_hours
         self._wall = wall or (lambda: datetime.now().astimezone())
         self._roam = False  # off when a body starts
@@ -236,7 +240,7 @@ class Gate:
         room: bool | None = None,
         written: str = "",
     ) -> Verdict:
-        """Ask the four questions of one beat, and say nothing yet. `posture` is where the body is (its settle
+        """Ask the first four questions of one beat, and say nothing yet. `posture` is where the body is (its settle
         posture if not given), `room` what its range sense shows ahead (see `room_from`)."""
         written = written or (name if isinstance(name, str) else "")
         here = posture or self.sheet.settle
@@ -307,17 +311,38 @@ class Gate:
         posture: str | None = None,
         room: bool | None = None,
         written: str = "",
+        by: str = MODEL,
+        asked: str = "",
+        again: Callable[[], tuple[str | None, bool | None]] | None = None,
+        cancel: threading.Event | None = None,
     ) -> Passage:
-        """Judge one beat, ask first if it must, and log what happened to it. Blocks while it asks."""
+        """Judge one beat, ask first if it must, and log what happened to it. Blocks while it asks.
+
+        `by` is who proposes it, and it is a model's unless it is said to be a person's or a reflex's: a model's is
+        asked the fifth question, with `asked`, what was said to it. Minds take time, so `again` is the posture and
+        the room read afresh, and the first four are asked once more. `cancel` is STOP's."""
         verdict = self.judge(name, args, posture, room, written)
+        if by not in (PERSON, REFLEX) and verdict.outcome in (GO, ASK):
+            agreed, why = self.keys.agree(self._proposal(verdict, asked), cancel)
+            if not agreed:
+                verdict = replace(verdict, outcome=NO_GO, why=why, question="")
+            elif again is not None:
+                verdict = self.judge(name, args, *again(), written)
         if verdict.outcome == GO:
             outcome = GONE
         elif verdict.outcome == ASK:
-            outcome = ALLOWED if self.asker.ask(verdict.question) else REFUSED
+            stopped = cancel is not None and cancel.is_set()  # then there is nothing left to ask about
+            outcome = ALLOWED if not stopped and self.asker.ask(verdict.question) else REFUSED
         else:
             outcome = DROPPED  # no-go and unknown alike: it does not run, and the words around it are still said
         self.log.write(verdict, outcome)
         return Passage(verdict, outcome)
+
+    def _proposal(self, verdict: Verdict, asked: str) -> Proposal:
+        now = self._wall().time()
+        hush = ", the quiet hours" if quiet(now, self.quiet_hours) else ""
+        a = verdict.action
+        return Proposal(a.name, a.says, a.klass, dict(verdict.args), asked, f"it is {now:%H:%M}{hush}")
 
 
 def _strictness(outcome: str) -> int:

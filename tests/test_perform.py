@@ -48,7 +48,7 @@ class FakeBody:
     def __init__(self):
         self.log: list[str] = []
 
-    def do(self, name, args=None, written=""):
+    def do(self, name, args=None, written="", by="model", asked=""):
         self.log.append(f"do {name}")
         return FakeHandle(self.log, name, holds=name in ("SIT", "NOPE"), asks=name == "LOOK",
                           reading={"seen": "a red ball"} if name == "LOOK" else None, ran=name != "NOPE")
@@ -214,7 +214,7 @@ def _held_and_flowing(rep):
 def test_a_body_program_performs_an_answer_through_its_gate(program):
     held, flowing = _held_and_flowing(program.repertoire)
     voice = FakeVoice([])
-    p = Performer(voice, program, program.repertoire.actions)
+    p = Performer(voice, program, program.repertoire.actions, by="person")
     out = p.perform([f"Watch. {{{held.name}}} And {{{flowing.name}}} this. {{FLY}} There."])
     assert out.done == [held.name, flowing.name]
     assert program.engine.posture == held.ends
@@ -227,15 +227,15 @@ def test_travel_is_refused_at_the_gate_while_roam_is_off(program):
     travel = [a for a in program.repertoire.actions if a.klass == "travel"]
     if not travel:
         pytest.skip("this body has no travel")
-    d = program.do(travel[0].name).wait(5)
+    d = program.do(travel[0].name, by="person").wait(5)
     assert not d.ran and d.outcome == "dropped"
 
 
 def test_stop_drops_what_waits_and_settles(program):
     held, flowing = _held_and_flowing(program.repertoire)
     program.engine.channels.take(program.sheet.channels, program.clock.now(), 600_000)  # both must wait
-    first = program.do(held.name)
-    second = program.do(flowing.name)
+    first = program.do(held.name, by="person")
+    second = program.do(flowing.name, by="person")
     program.reflex.pull("phone")
     a, b = first.wait(5), second.wait(5)
     assert a is not None and b is not None and not a.ran and not b.ran
@@ -246,7 +246,7 @@ def test_stop_drops_what_waits_and_settles(program):
 def test_interrupt_lets_a_must_finish_action_complete(program):
     held, _ = _held_and_flowing(program.repertoire)
     assert held.finish
-    h = program.do(held.name)
+    h = program.do(held.name, by="person")
     program.interrupt()
     assert h.wait(5).ran
 

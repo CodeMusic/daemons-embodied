@@ -19,6 +19,7 @@ from dataclasses import dataclass
 from typing import Any, Mapping
 
 from .basal_ganglia.gate import AskFirst, Gate, GateLog, Passage, room_from
+from .basal_ganglia.keys import MODEL, PERSON, REFLEX
 from .basal_ganglia.repertoire import Repertoire
 from .brainstem.fall import Fall
 from .brainstem.stop import Reflex, Watch
@@ -94,8 +95,10 @@ class BodyProgram:
         self._handles: list[Handle] = []
         self._lock = threading.Lock()
         self._turn = threading.Condition()  # DO beats reach the gate one at a time, in the order they came
-        self._next = 0  # the number of the next beat to be handed out
-        self._serving = 0  # the number of the beat the gate is to take next
+        # Two lines to the gate: what a model proposes waits for two minds, and nothing a person asks for and no
+        # reflex ever waits behind it. In each, the number of the next beat handed out, and of the one to be taken.
+        self._next = {True: 0, False: 0}
+        self._serving = {True: 0, False: 0}
 
     # ---------------------------------------------------------------- what the reflex holds (Halts)
 
@@ -117,8 +120,11 @@ class BodyProgram:
 
     # ---------------------------------------------------------------------------------- the turn's
 
-    def do(self, name: str, args: Mapping[str, Any] | None = None, written: str = "") -> Handle:
-        """One DO beat: through the gate and, if it passes, to the motion engine, on a thread of its own."""
+    def do(self, name: str, args: Mapping[str, Any] | None = None, written: str = "", by: str = MODEL,
+           asked: str = "") -> Handle:
+        """One DO beat: through the gate and, if it passes, to the motion engine, on a thread of its own. `by` is who
+        proposes it (a model, unless it is said to be a person or a reflex) and `asked` what was said to it."""
+        model = by not in (PERSON, REFLEX)
         action = self.repertoire.action(name) if isinstance(name, str) else None
         handle = Handle(
             action.name if action else str(name)[:32],
@@ -129,9 +135,9 @@ class BodyProgram:
         with self._lock:
             self._handles.append(handle)
         with self._turn:
-            number = self._next
-            self._next += 1
-        threading.Thread(target=self._run, args=(handle, number, name, args, written), daemon=True).start()
+            number = self._next[model]
+            self._next[model] += 1
+        threading.Thread(target=self._run, args=(handle, number, model, name, args, written, by, asked), daemon=True).start()
         return handle
 
     def mood(self, word: str) -> None:
@@ -180,18 +186,22 @@ class BodyProgram:
 
     # -------------------------------------------------------------------------------------- inside
 
-    def _run(self, handle: Handle, number: int, name: str, args: Mapping[str, Any] | None, written: str) -> None:
+    def _run(self, handle: Handle, number: int, model: bool, name: str, args: Mapping[str, Any] | None, written: str,
+             by: str, asked: str) -> None:
         try:
             with self._turn:
-                self._turn.wait_for(lambda: self._serving == number)
+                self._turn.wait_for(lambda: self._serving[model] == number)
             try:
                 if handle.cancel.is_set():
                     handle._end(Done(handle.name, False, "stopped" if handle.stopped else "cut"))
                     return
-                passage: Passage = self.gate.passes(name, args, self.engine.posture, self.room(), written)
+                passage: Passage = self.gate.passes(
+                    name, args, self.engine.posture, self.room(), written, by=by, asked=asked,
+                    again=lambda: (self.engine.posture, self.room()), cancel=handle.cancel,
+                )
             finally:
                 with self._turn:
-                    self._serving += 1
+                    self._serving[model] += 1
                     self._turn.notify_all()
             if not passage.runs or handle.cancel.is_set():
                 handle._end(Done(handle.name, False, passage.outcome if not passage.runs else "cut"))

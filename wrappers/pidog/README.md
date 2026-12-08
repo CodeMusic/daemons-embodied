@@ -76,8 +76,8 @@ Phase C is done when the real dog passes the check live and performs a typed lin
 and the check passed, the body program is started as itself and a line is typed at its door:
 
     python3 -m tools.bodyd wrappers/pidog --state ~/.config/daemons-body
-    curl -s localhost:4780/body/say -d '{"line": "Hello. {sit} I am sitting {wag tail} now."}'
-    curl -s localhost:4780/body/do -d '{"name": "cell"}'       # an action that asks: its reading comes back
+    curl -s localhost:4780/body/say -d '{"line": "Hello. {sit} I am sitting {wag tail} now.", "by": "person"}'
+    curl -s localhost:4780/body/do -d '{"name": "cell", "by": "person"}'       # an action that asks: its reading comes back
     curl -s -X POST localhost:4780/body/stop                   # the reflex: it lies down
 
 It starts settled, says which words it said, which actions ran and which names it dropped, and does not walk until
