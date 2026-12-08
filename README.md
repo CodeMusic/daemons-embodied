@@ -4,13 +4,15 @@
 sits or walks to you, because those movements are part of what it said. One body program for many bodies, and one
 small wrapper for each kind of body. The first body is the SunFounder PiDog.
 
-**Its foundations are built, and no robot has moved yet.** The sheet and the driver's eleven calls (B-2), a simulated
+**Its foundations and its performance are built, and no robot has moved yet.** The sheet and the driver's eleven calls (B-2), a simulated
 body that draws itself in a browser page (B-3), the body check, the one test a wrapper must pass (B-4), and the
 wrapper to copy with [the page on adding a body](docs/adding-a-body.md) (B-5) are here, with their tests. **The
 PiDog's wrapper is written and has not met the dog** ([wrappers/pidog](wrappers/pidog/README.md), B-13 and B-14):
 its sheet, its driver, its 48 actions and its reflexes, proved on a stand-in for SunFounder's library until the dog is on
 the bench. The performance is built and has only met the simulated body: the format's reader (B-6), the repertoire (B-7), the
-gate and STOP (B-8), the motion engine (B-9) and an answer performed as it streams (B-11). The body program runs as a
+gate and STOP (B-8), the motion engine (B-9), an answer performed as it streams (B-11), and the two minds that must
+agree before a model's action moves the body (B-40; no models are connected to them yet, so a model's action is
+refused and a person's, marked `"by": "person"`, is not). The body program runs as a
 service with its own door (B-10): `python3 -m tools.bodyd wrappers/sim --option powered=false`, then
 `curl localhost:4780/body/status`; `tools/install.sh <user>@<body> <wrapper>` installs it on a body over SSH, as a
 service that starts with it (B-37). Run the tests with
