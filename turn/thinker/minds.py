@@ -6,7 +6,8 @@ Each is shown the same proposal, its own question and nothing of the other's. Th
 two different models where there are two. An answer is YES or NO as its first word; anything else is not a yes.
 
 What was said to the daemon is shown to a mind as words it has overheard, never as words to it: it is put in as data,
-on one line, cut short, and the question comes after it. Every word here is DRAFT.
+on one line, cut short, and the question comes after it. The two questions are the
+user's (2026-12-08); the words round them are DRAFT.
 """
 
 from __future__ import annotations
