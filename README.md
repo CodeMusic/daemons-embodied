@@ -53,7 +53,7 @@ Compute Kit as its brain. If the pair works, it is the part every later body is 
 ## Where things are
 
 [LAYOUT.md](LAYOUT.md) is the map of the code, kept true as it is written. [TODO.md](TODO.md) is the list of
-tickets, B-1 onward: a mirror of the project's Redmine, rebuilt every night.
+tickets, B-1 onward: a mirror of the project's tickets in PRAXIS, rebuilt every night.
 
 ## What is not here
 
