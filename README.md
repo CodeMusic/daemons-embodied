@@ -20,6 +20,9 @@ service that starts with it (B-37). Run the tests with
 `python3 -m wrappers.sim`, and put it through the body check with
 `python3 -m tools.bodycheck wrappers/sim --option powered=false`, then `--live`.
 
+**New here? Start with [the wiki](https://github.com/CodeMusic/daemons-embodied/wiki)**: the simulated body in five minutes, then
+the gate, STOP and the PiDog.
+
 ## The design
 
 - **The book**: [DAEMONS-embodied.pdf](https://github.com/CodeMusic/DAEMONS/blob/main/docs/DAEMONS-embodied.pdf)
