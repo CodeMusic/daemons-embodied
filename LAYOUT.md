@@ -26,6 +26,7 @@
 | `docs/` | pages on the code: `adding-a-body.md`, the five steps. The design itself is a book, kept in DAEMONS | B-5 (2026-11-29) |
 | `wiki/` | the pages of the GitHub wiki, for a reader: change the page with what it describes, then `wiki/publish.sh` | 2026-12-16 |
 | `tests/` | the checks: `python3 -m pytest` from the repository's root (`requirements-dev.txt`). It also finds each wrapper's own tests in its folder (`wrappers/<body>/test_<body>.py`), the only tests that may name a kind of body, and puts each wrapper that brings a `standin.py` through the body check on it | B-2 |
+| `.claude/skills/` | skills a Claude Code session here can use: `handoff/`, how to write or receive a work handoff | 2026-12-16 |
 
 THE BRAIN's interface is not kept here: it is pinned by tag from a repository of its own (B-35).
 
