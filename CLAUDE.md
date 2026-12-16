@@ -20,7 +20,7 @@ Tests: `python3 -m pytest` from this repository's root (it finds
 
 ## Tickets
 
-They live in Redmine, in the `embodied` project (a sub-project of CONTEXT / CONTENT), ids **B-1 onward**, worked as
+They live in PRAXIS (Redmine, which held them until 2026-12-16, is a read-only archive), in the `embodied` project (a sub-project of CONTEXT / CONTENT), ids **B-1 onward**, worked as
 the lane **`body`**. [TODO.md](TODO.md) is their mirror, rebuilt every night: never edit a row by hand. From the
 DAEMONS checkout:
 
